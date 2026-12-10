@@ -1,3 +1,4 @@
+![FLC](https://img.shields.io/badge/FLC-Transformation%20Package-blue)
 # FHIR Liquid Converter
 
 An open source tool by **Service Well AB** for converting healthcare data to HL7 FHIR using Liquid templates,  
@@ -149,9 +150,6 @@ For security information and how to report vulnerabilities, please see [SECURITY
 ## Contributing
 
 Contributions and suggestions are welcome!
-
-
-![FLC](https://img.shields.io/badge/FLC-Transformation%20Package-blue)
 
 Please submit pull requests or issues via GitHub. All contributions should respect the project's license and code of conduct.
 

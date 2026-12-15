@@ -6,7 +6,6 @@
     <TargetFramework>$(LatestFramework)</TargetFramework>
     <IsPackable>true</IsPackable>
     <VersionPrefix>1.0.0</VersionPrefix>
-    <VersionSuffix>rc.1</VersionSuffix>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>flc</ToolCommandName>
     <PackageId>Servicewell.Fhir.Liquid.Converter.Tool</PackageId>

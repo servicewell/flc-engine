@@ -1,5 +1,5 @@
 #Requires -Version 7.4
-param([Parameter(Mandatory)] [string] $Feed, [string] $Version = '1.0.0-rc.1')
+param([Parameter(Mandatory)] [string] $Feed, [string] $Version = '1.0.0')
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $source = [Security.SecurityElement]::Escape((Resolve-Path -LiteralPath $Feed).Path)
@@ -10,9 +10,9 @@ try {
     $env:NUGET_PACKAGES = Join-Path $dir 'packages'
     @"
 <configuration>
-  <packageSources><clear/><add key="rc" value="$source"/><add key="public" value="https://api.nuget.org/v3/index.json"/></packageSources>
+  <packageSources><clear/><add key="local" value="$source"/><add key="public" value="https://api.nuget.org/v3/index.json"/></packageSources>
   <packageSourceMapping>
-    <packageSource key="rc"><package pattern="Servicewell.Fhir.Liquid.Converter*"/></packageSource>
+    <packageSource key="local"><package pattern="Servicewell.Fhir.Liquid.Converter*"/></packageSource>
     <packageSource key="public"><package pattern="*"/></packageSource>
   </packageSourceMapping>
   <auditSources><clear/><add key="public" value="https://api.nuget.org/v3/index.json"/></auditSources>

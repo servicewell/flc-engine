@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $lib = 'Microsoft.Health.Fhir.Liquid.Converter'
 $tool = "$lib.Tool"
-$version = '1.0.0-rc.1'
+$version = '1.0.0'
 $packages = (New-Item -ItemType Directory -Force bin/feed).FullName
 if (Test-Path bin/publish) { throw 'Use a fresh output directory' }
 dotnet restore "src/$tool" --configfile nuget.config -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'

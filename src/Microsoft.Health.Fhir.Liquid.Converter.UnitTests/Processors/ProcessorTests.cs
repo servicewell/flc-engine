@@ -23,7 +23,6 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
         private static readonly string _hl7v2TestData;
         private static readonly string _ccdaTestData;
         private static readonly string _jsonTestData;
-        private static readonly string _jsonExpectData;
         private static readonly string _fhirStu3TestData;
         private static readonly string _fhirBundleTestData;
         private static readonly string _fhirBundleExpectedData;
@@ -38,9 +37,8 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
             _hl7v2TestData = File.ReadAllText(Path.Join(TestConstants.SampleDataDirectory, "Hl7v2", "LRI_2.0-NG_CBC_Typ_Message.hl7"));
             _ccdaTestData = File.ReadAllText(Path.Join(TestConstants.SampleDataDirectory, "Ccda", "CCD.ccda"));
             _jsonTestData = File.ReadAllText(Path.Join(TestConstants.SampleDataDirectory, "Json", "ExamplePatient.json"));
-            _jsonExpectData = File.ReadAllText(Path.Join(TestConstants.ExpectedDirectory, "ExamplePatient.json"));
             _fhirStu3TestData = File.ReadAllText(Path.Join(TestConstants.SampleDataDirectory, "Stu3", "Patient.json"));
-            _fhirBundleTestData = File.ReadAllText(Path.Join(TestConstants.SampleDataDirectory, "Json", "Bundle.json"));
+            _fhirBundleTestData = File.ReadAllText(Path.Join(TestConstants.SampleDataDirectory, "Json", "bundle.json"));
             _fhirBundleExpectedData = File.ReadAllText(Path.Join(TestConstants.ExpectedDirectory, "BundleToHl7v2.hl7"));
             _processorSettings = new ProcessorSettings();
 
@@ -364,7 +362,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
             var templateProvider = new TemplateProvider(TestConstants.JsonTemplateDirectory, DataType.Json);
             var testData = JsonConvert.DeserializeObject<JObject>(_jsonTestData, new JsonSerializerSettings() { DateParseHandling = DateParseHandling.None });
             var result = processor.Convert(testData, "ExamplePatient", templateProvider);
-            Assert.True(JToken.DeepEquals(JObject.Parse(_jsonExpectData), JToken.Parse(result)));
+            Assert.True(JToken.DeepEquals(TestConstants.ExpectedUnprofiledPatient(), JToken.Parse(result)));
         }
 
         [Fact]

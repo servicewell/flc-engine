@@ -9,7 +9,7 @@ The standard CLI runs `convert`. The host selects a template directory and entry
 3. Pass the selected directory and entry name directly. For a map that selected `reading.liquid` under `./templates`, use the following command with an existing results directory.
 
 ```sh
-dotnet Microsoft.Health.Fhir.Liquid.Converter.Tool.dll convert -d ./templates -r reading -n ./input.json -f ./results/reading.json --RawOutputOnly true
+flc convert -d ./templates -r reading -n ./input.json -f ./results/reading.json --RawOutputOnly true
 ```
 
 For batch conversion replace `-n` and `-f` with `-i ./inputs -o ./results`. Keep the existing flags for XML (`-s xml`), profile validation (`-u true -k ./r4-cache`), trace, verbosity and errors. When using `--ContinueOnError true`, check individual results and error files. Compare parsed resources and rejection cases before retiring the previous workflow.
@@ -30,7 +30,7 @@ All six verbs are removed from the standard CLI. Existing invocations fail with 
 ## Compatibility boundary
 
 - `Servicewell.Fhir.Liquid.Converter` remains the .NET library. The assembly and namespaces still start with `Microsoft.Health.Fhir.Liquid.Converter`. No processor, template provider, settings, filter, tag or validator interfaces changed.
-- `Servicewell.Fhir.Liquid.Converter.Tool` retains its package identity, executable name and `contentFiles/any/net8.0` layout. It is a breaking CLI upgrade for registry users. The removed verbs' option types and the CLI's implicit database defaults are gone. Use the library for in-process transformations.
+- `Servicewell.Fhir.Liquid.Converter.Tool` keeps its package ID and becomes a .NET tool named `flc`. Replace scripts copying `contentFiles/any/net8.0` with `dotnet tool install`. Embedding hosts must extract the reviewed runtime from `tools/net10.0/any/` and omit DotnetToolSettings.xml. It is a breaking CLI upgrade for registry users. The removed verbs' option types and the CLI's implicit database defaults are gone. Use the library for in-process transformations.
 - The separate persistence assembly, SQL providers, schema scripts, repository interfaces, `IPackageService`, `IPersistenceService` and their implementations are removed. A host owns storage, policy and package selection. No database or catalog migration runs here. Existing source users of the separate archive helpers can still read packages and unpack Library files. `AddPackageManagement` now registers only those two helpers. Neither helper ships in the CLI.
 - The existing optional template project remains available in source for hosts and test fixtures. Azure identity, Blob storage, Container Registry clients, ORAS, layer handling and credential management belong in an optional adapter. They are outside the CLI project graph. Building the entire test solution still builds that project and fetches ORAS. The standard pack excludes both auxiliary projects.
 
@@ -44,4 +44,4 @@ dotnet publish src/Microsoft.Health.Fhir.Liquid.Converter.Tool -c Release -o $pu
 ./build/Test-StandardCli.ps1 -PublishDirectory $publish
 ```
 
-The check inspects the runtime manifest and files, rejects removed verbs, and runs single JSON, XML and batch transformations from an empty workspace. The Tool nuspec packages the contents of `bin/publish`. Use a clean staging directory there when packing and verify the resulting archive before distribution.
+The check inspects the runtime manifest and files, rejects removed verbs, and runs single JSON, XML and batch transformations from an empty workspace. Use `./build/Test-Shipping.ps1` for the actual .NET tool, audited graph, payload comparison and isolated consumer.

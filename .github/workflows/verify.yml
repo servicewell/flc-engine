@@ -10,6 +10,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        gate: [Engine, CLI, FHIR, Reference]
+        include:
+          - os: windows-latest
+            gate: Adapters
+    name: ${{ matrix.gate }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults:
@@ -21,20 +26,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
-      - name: Audit, convert and inspect both packages
-        run: ./build/Test-Shipping.ps1
-      - name: Restore regression projects from NuGet.org
-        if: success() || failure()
-        run: dotnet restore --configfile nuget.config
-      - name: Run Engine unit and functional tests with both providers
-        if: success() || failure()
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Run selected gate
         run: |
-          $lib = 'Microsoft.Health.Fhir.Liquid.Converter'
-          $failed = @()
-          $PSNativeCommandUseErrorActionPreference = $false
-          foreach ($project in "$lib.UnitTests","$lib.FunctionalTests") {
-              dotnet test "src/$project" -c Release --no-restore --verbosity quiet --logger 'console;verbosity=minimal'
-              if ($LASTEXITCODE) { $failed += $project }
-          }
-          if ($failed) { throw "Regression failures in $failed" }
+          if ('${{ matrix.gate }}' -eq 'Adapters') { ./build/Test-Adapters.ps1 }
+          else { ./build/Test-Gate.ps1 -Gate ${{ matrix.gate }} }

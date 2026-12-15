@@ -40,7 +40,8 @@ try {
     if ($Published) {
         $root = (Resolve-Path -LiteralPath $Published).Path
         $files = @(Get-ChildItem -LiteralPath $root -File -Recurse)
-        if ($files.Count -ne $payload.Count) { throw "Unexpected file count in $Prefix" }
+        $runtimeFiles = @($payload | Where-Object FullName -ne "${Prefix}DotnetToolSettings.xml")
+        if ($files.Count -ne $runtimeFiles.Count) { throw "Unexpected file count in $Prefix" }
         foreach ($file in $files) {
             $relative = [IO.Path]::GetRelativePath($root, $file.FullName).Replace('\','/')
             $stream = $zip.GetEntry("$Prefix$relative").Open()

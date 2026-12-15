@@ -5,10 +5,18 @@
     <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
     <TargetFramework>$(LatestFramework)</TargetFramework>
     <IsPackable>true</IsPackable>
-    <NuspecFile>Servicewell.Fhir.Liquid.Converter.Tool.nuspec</NuspecFile>
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <VersionSuffix>rc.1</VersionSuffix>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>flc</ToolCommandName>
+    <PackageId>Servicewell.Fhir.Liquid.Converter.Tool</PackageId>
+    <PackageReadmeFile>Readme.md</PackageReadmeFile>
+    <Description>FLC CLI for local Liquid transformations.</Description>
+    <RepositoryUrl>https://github.com/servicewell/flc-engine</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>
+    <None Update="Readme.md" Pack="true" PackagePath="/" />
     <None Include="..\..\LICENSE;..\..\LICENSE-MICROSOFT.txt;..\..\NOTICE" Link="%(Filename)%(Extension)">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>

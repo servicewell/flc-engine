@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -19,7 +20,6 @@ using Microsoft.Health.Fhir.Liquid.Converter.Models;
 using Microsoft.Health.Fhir.Liquid.Converter.OutputFormatters;
 using Microsoft.Health.Fhir.Liquid.Converter.OutputProcessors;
 using Microsoft.Health.Fhir.Liquid.Converter.Utilities;
-using Microsoft.Health.MeasurementUtility;
 using Newtonsoft.Json.Linq;
 
 namespace Microsoft.Health.Fhir.Liquid.Converter.Processors
@@ -44,8 +44,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.Processors
         {
             cancellationToken.ThrowIfCancellationRequested();
             string result;
-            using (ITimed totalConversionTime =
-                Performance.TrackDuration(duration => LogTelemetry(FhirConverterMetrics.TotalDuration, duration)))
+            using (new DurationScope(this, FhirConverterMetrics.TotalDuration))
             {
                 result = InternalConvert(data, rootTemplate, templateProvider, traceInfo);
             }
@@ -56,8 +55,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.Processors
         public string Convert(string data, string rootTemplate, ITemplateProvider templateProvider, TraceInfo traceInfo = null)
         {
             string result;
-            using (ITimed totalConversionTime =
-                Performance.TrackDuration(duration => LogTelemetry(FhirConverterMetrics.TotalDuration, duration)))
+            using (new DurationScope(this, FhirConverterMetrics.TotalDuration))
             {
                 result = InternalConvert(data, rootTemplate, templateProvider, traceInfo);
             }
@@ -119,8 +117,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.Processors
 
             // Step: Retrieve Template
             Template template;
-            using (ITimed totalConversionTime =
-                Performance.TrackDuration(duration => LogTelemetry(FhirConverterMetrics.TemplateRetrievalDuration, duration)))
+            using (new DurationScope(this, FhirConverterMetrics.TemplateRetrievalDuration))
             {
                 template = templateProvider.GetTemplate(rootTemplate);
             }
@@ -135,16 +132,14 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.Processors
 
             // Step: Render Template
             string rawResult;
-            using (ITimed templateRenderTime =
-                Performance.TrackDuration(duration => LogTelemetry(FhirConverterMetrics.TemplateRenderDuration, duration)))
+            using (new DurationScope(this, FhirConverterMetrics.TemplateRenderDuration))
             {
                 rawResult = RenderTemplates(template, context);
             }
 
             // Step: Post-Process
             JObject result;
-            using (ITimed postProcessTime =
-                Performance.TrackDuration(duration => LogTelemetry(FhirConverterMetrics.PostProcessDuration, duration)))
+            using (new DurationScope(this, FhirConverterMetrics.PostProcessDuration))
             {
                 result = PostProcessor.Process(rawResult, Settings);
             }
@@ -189,6 +184,25 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.Processors
         {
             // Add path to root template's parent. In case of default template provider, use the data type as the parent path, else use the parent path set in the context.
             context[TemplateUtility.RootTemplateParentPathScope] = templateProvider.IsDefaultTemplateProvider ? DefaultRootTemplateParentPath : TemplateUtility.GetRootTemplateParentPath(rootTemplate);
+        }
+
+        private protected readonly struct DurationScope : IDisposable
+        {
+            private readonly BaseProcessor _processor;
+            private readonly string _metric;
+            private readonly long _start;
+
+            public DurationScope(BaseProcessor processor, string metric)
+            {
+                _processor = processor;
+                _metric = metric;
+                _start = Stopwatch.GetTimestamp();
+            }
+
+            public void Dispose()
+            {
+                _processor.LogTelemetry(_metric, Stopwatch.GetElapsedTime(_start).TotalMilliseconds);
+            }
         }
 
         protected void LogTelemetry(string telemetryName, double duration)

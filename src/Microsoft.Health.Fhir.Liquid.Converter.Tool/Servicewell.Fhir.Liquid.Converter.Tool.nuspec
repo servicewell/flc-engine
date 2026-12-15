@@ -12,14 +12,14 @@
       with extended support for terminology translation and FHIR Implementation Guides integration.      
     </description>
     <readme>Readme.md</readme>
-    <projectUrl>https://github.com/servicewell/FHIR-Liquid-Converter</projectUrl>
-    <repository type="git" url="https://github.com/servicewell/FHIR-Liquid-Converter" />
+    <projectUrl>https://github.com/servicewell/flc-engine</projectUrl>
+    <repository type="git" url="https://github.com/servicewell/flc-engine" />
     <contentFiles>
-      <files include="any/net8.0/**/*.*" buildAction="Content" copyToOutput="true" />
+      <files include="any/net10.0/**/*.*" buildAction="Content" copyToOutput="true" />
     </contentFiles>
   </metadata>
   <files>
     <file src="Readme.md" target="." />
-    <file src="..\..\bin\publish\**" target="contentFiles\any\net8.0" />
+    <file src="..\..\bin\publish\**" target="contentFiles\any\net10.0" />
   </files>
 </package>

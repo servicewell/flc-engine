@@ -2,16 +2,16 @@
 
 		<PropertyGroup>
 			<OutputType>Library</OutputType>
-			<TargetFramework>$(LatestFramework)</TargetFramework>
+			<TargetFrameworks>net8.0;net10.0</TargetFrameworks>
 			<IsPackable>true</IsPackable>
       <PackageId>Servicewell.Fhir.Liquid.Converter</PackageId>
       <Description>An open source tool by Service Well AB for converting healthcare data to HL7 FHIR using Liquid templates,
          with extended support for terminology translation and FHIR Implementation Guides integration.</Description>
       <Authors>Servicewell</Authors>
       <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-      <RepositoryUrl>https://github.com/servicewell/FHIR-Liquid-Converter</RepositoryUrl>
-      <PackageProjectUrl>https://github.com/servicewell/FHIR-Liquid-Converter</PackageProjectUrl>
-      <PackageReadmeFile>Readme.md</PackageReadmeFile>
+      <RepositoryUrl>https://github.com/servicewell/flc-engine</RepositoryUrl>
+      <PackageProjectUrl>https://github.com/servicewell/flc-engine</PackageProjectUrl>
+      <PackageReadmeFile>README.md</PackageReadmeFile>
       <PackageTags>fhir;liquid;converter;hl7;healthcare</PackageTags>
 
       <NoWarn>$(NoWarn);SA1010;</NoWarn>
@@ -29,7 +29,6 @@
       <PackageReference Include="Hl7.Fhir.Specification.R4" Version="6.1.0" />
       <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.5" />
       <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.5" />
-			<PackageReference Include="Microsoft.Health.MeasurementUtility" Version="7.1.12" />
 			<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 			<PackageReference Include="NJsonSchema" Version="10.7.2" />
 			<PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
@@ -37,7 +36,7 @@
 		</ItemGroup>
 	
   <ItemGroup>
-    <None Include="..\..\Readme.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\README.md;..\..\LICENSE;..\..\LICENSE-MICROSOFT.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
   
   <ItemGroup>

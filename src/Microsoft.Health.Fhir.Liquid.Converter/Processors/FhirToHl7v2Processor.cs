@@ -18,7 +18,6 @@ using Microsoft.Health.Fhir.Liquid.Converter.Models;
 using Microsoft.Health.Fhir.Liquid.Converter.Models.Hl7v2;
 using Microsoft.Health.Fhir.Liquid.Converter.Models.Json;
 using Microsoft.Health.Fhir.Liquid.Converter.Parsers;
-using Microsoft.Health.MeasurementUtility;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NJsonSchema;
@@ -52,8 +51,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.Processors
         protected override string InternalConvert(string data, string rootTemplate, ITemplateProvider templateProvider, TraceInfo traceInfo = null)
         {
             object jsonData;
-            using (ITimed inputDeserializationTime =
-                Performance.TrackDuration(duration => LogTelemetry(FhirConverterMetrics.InputDeserializationDuration, duration)))
+            using (new DurationScope(this, FhirConverterMetrics.InputDeserializationDuration))
             {
                 jsonData = _parser.Parse(data);
             }

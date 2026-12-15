@@ -1,8 +1,10 @@
-![FLC](https://img.shields.io/badge/FLC-Transformation%20Package-blue)
-# FHIR Liquid Converter
+# FLC Engine
 
-An open source tool by **Service Well AB** for converting healthcare data to HL7 FHIR using Liquid templates,  
-with extended support for terminology translation and FHIR Implementation Guides integration.
+**FLC – Open Source Data Transformation Engine**
+
+FLC Engine is a .NET library for transforming data with Liquid templates. Use it directly in an application or run a transformation with the command-line tool. Supported inputs include JSON, XML, HL7v2, C-CDA and FHIR.
+
+Start with the [example templates](data/Templates) and the [Liquid filters and tags](docs/Filters-and-Tags.md). [FLC for VS Code](https://github.com/servicewell/flc-vscode) provides an editor for developing and testing transformations.
 
 ---
 

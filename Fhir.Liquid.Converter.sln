@@ -31,8 +31,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Data", "Data", "{D00221FC-4
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FLC.PackageManagement", "src\FLC.PackageManagement\FLC.PackageManagement.csproj", "{13C4A4A5-219E-A881-F520-DEB895180596}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FLC.PackageManagement.Persistence", "src\FLC.PackageManagement.Persistence\FLC.PackageManagement.Persistence.csproj", "{2E659798-CAF1-D237-98D3-D1C5CD8714B4}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FLC.PackageManagement.UnitTests", "src\FLC.PackageManagement.UnitTests\FLC.PackageManagement.UnitTests.csproj", "{B0D0A921-45F6-B2C3-0446-6F0D5B48752F}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Copilot", "Copilot", "{A46DDFFF-6020-4DC4-9DF3-9A4DEBB2C1CB}"
@@ -78,10 +76,6 @@ Global
 		{13C4A4A5-219E-A881-F520-DEB895180596}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{13C4A4A5-219E-A881-F520-DEB895180596}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{13C4A4A5-219E-A881-F520-DEB895180596}.Release|Any CPU.Build.0 = Release|Any CPU
-		{2E659798-CAF1-D237-98D3-D1C5CD8714B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{2E659798-CAF1-D237-98D3-D1C5CD8714B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{2E659798-CAF1-D237-98D3-D1C5CD8714B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{2E659798-CAF1-D237-98D3-D1C5CD8714B4}.Release|Any CPU.Build.0 = Release|Any CPU
 		{B0D0A921-45F6-B2C3-0446-6F0D5B48752F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{B0D0A921-45F6-B2C3-0446-6F0D5B48752F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B0D0A921-45F6-B2C3-0446-6F0D5B48752F}.Release|Any CPU.ActiveCfg = Release|Any CPU

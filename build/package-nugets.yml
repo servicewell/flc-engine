@@ -11,7 +11,7 @@ steps:
         --configuration $(buildConfiguration)
         --output $(Build.artifactStagingDirectory)/nupkgs
         --no-build
-        -p:NuspecProperties="version=$(nuGetVersion)"
+        -p:PackageVersion="$(nuGetVersion)"
 
 # Publish nugets
 

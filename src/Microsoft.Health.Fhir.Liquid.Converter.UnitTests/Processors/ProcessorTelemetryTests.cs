@@ -66,7 +66,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
             Assert.InRange(logger.Events[1].Duration, logger.Events[0].Duration, outer.Elapsed.TotalMilliseconds);
         }
 
-        private sealed class FailingParser : IDataParser
+        private class FailingParser : IDataParser
         {
             public FormatException Error { get; } = new FormatException();
 
@@ -81,9 +81,14 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
             }
         }
 
-        private sealed record TelemetryEvent(string Metric, double Duration);
+        private class TelemetryEvent
+        {
+            public string Metric { get; init; }
 
-        private sealed class RecordingLogger : ILogger<JsonProcessor>
+            public double Duration { get; init; }
+        }
+
+        private class RecordingLogger : ILogger<JsonProcessor>
         {
             public List<TelemetryEvent> Events { get; } = new List<TelemetryEvent>();
 
@@ -96,7 +101,11 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
                 Assert.Equal(LogLevel.Information, level);
                 var fields = Assert.IsAssignableFrom<IEnumerable<KeyValuePair<string, object>>>(state).ToDictionary(p => p.Key, p => p.Value);
                 Assert.Equal("{Metric}: {Duration} milliseconds.", fields["{OriginalFormat}"]);
-                Events.Add(new TelemetryEvent(Assert.IsType<string>(fields["Metric"]), Assert.IsType<double>(fields["Duration"])));
+                Events.Add(new TelemetryEvent
+                {
+                    Metric = Assert.IsType<string>(fields["Metric"]),
+                    Duration = Assert.IsType<double>(fields["Duration"]),
+                });
             }
         }
     }

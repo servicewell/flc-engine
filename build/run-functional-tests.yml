@@ -1,10 +1,15 @@
 jobs:
   - job: Windows_Functional_Test
     pool:
-        vmImage: 'windows-2019'
+        vmImage: 'windows-latest'
     continueOnError: false
     steps:
     - checkout: none #skip checking out the default repository resource
+    - task: UseDotNet@2
+      displayName: 'Use .NET 10 SDK'
+      inputs:
+        packageType: sdk
+        version: '10.0.x'
     - task: DownloadBuildArtifacts@0
       displayName: 'Download Artifacts'
       inputs:
@@ -31,6 +36,11 @@ jobs:
     continueOnError: false
     steps:
     - checkout: none #skip checking out the default repository resource
+    - task: UseDotNet@2
+      displayName: 'Use .NET 10 SDK'
+      inputs:
+        packageType: sdk
+        version: '10.0.x'
     - task: DownloadBuildArtifacts@0
       displayName: 'Download Artifacts'
       inputs:

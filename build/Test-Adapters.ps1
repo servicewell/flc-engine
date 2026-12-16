@@ -2,7 +2,8 @@
 # Only for the optional Windows job. Keep the throwaway registry on loopback.
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-if (!$IsWindows -or $env:TestContainerRegistryServer) { throw 'Use an isolated Windows test host without registry credentials' }
+$previousServer = $env:TestContainerRegistryServer
+if (!$IsWindows -or $previousServer -or $env:TestContainerRegistryPassword) { throw 'Use an isolated Windows test host without registry credentials' }
 $dir = [IO.Directory]::CreateTempSubdirectory('flc-oci-').FullName
 $exe = Join-Path $dir 'zot.exe'
 Invoke-WebRequest https://github.com/project-zot/zot/releases/download/v2.1.24/zot-windows-amd64-minimal.exe -OutFile $exe
@@ -21,8 +22,10 @@ try {
         if ($response.StatusCode -eq 200) { break }
     }
     if ($process.HasExited -or $response.StatusCode -ne 200) { throw 'Test registry unavailable' }
+    $env:TestContainerRegistryServer = 'localhost:5000'
     ./build/Test-Gate.ps1 Adapters
 } finally {
+    $env:TestContainerRegistryServer = $previousServer
     if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() }
     Write-Output "Registry scratch directory: $dir"
 }

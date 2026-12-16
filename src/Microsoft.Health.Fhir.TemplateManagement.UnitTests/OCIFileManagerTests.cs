@@ -22,7 +22,6 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests
         private readonly string _testMultiLayersImageReference;
         private string _testOneLayerImageDigest;
         private string _testMultiLayerImageDigest;
-        private bool _isOrasValid = true;
         private const string _orasCacheEnvironmentVariableName = "ORAS_CACHE";
 
         public OciFileManagerTests()
@@ -38,7 +37,6 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests
         {
             _testOneLayerImageDigest = await OrasUtility.PushOneLayerImageAsync(_testOneLayerImageReference);
             _testMultiLayerImageDigest = await OrasUtility.PushMultiLayersImageAsync(_testMultiLayersImageReference);
-            _isOrasValid = !(_testOneLayerImageDigest == null || _testMultiLayerImageDigest == null);
         }
 
         public Task DisposeAsync()
@@ -82,30 +80,20 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests
             yield return new object[] { "testacr.azurecr.io/_invalid" };
         }
 
-        [Theory]
+        [RegistryTheory]
         [MemberData(nameof(GetInValidOutputFolder))]
         public async Task GivenInValidOutputFolder_WhenPullOciFiles_ExceptionWillBeThrownAsync(string outputFolder)
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             string imageReference = _testOneLayerImageReference;
             var testManager = new OciFileManager(_containerRegistryServer, outputFolder);
             var imageInfo = ImageInfo.CreateFromImageReference(imageReference);
             await Assert.ThrowsAsync<OciClientException>(async () => await testManager.PullOciImageAsync(imageInfo.ImageName, imageInfo.Tag, true));
         }
 
-        [Theory]
+        [RegistryTheory]
         [MemberData(nameof(GetValidOutputFolder))]
         public async Task GivenValidOutputFolder_WhenPullOciFiles_CorrectFilesWillBePulledAsync(string outputFolder)
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             string imageReference = _testOneLayerImageReference;
             var testManager = new OciFileManager(_containerRegistryServer, outputFolder);
             var imageInfo = ImageInfo.CreateFromImageReference(imageReference);
@@ -118,14 +106,9 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests
             DirectoryHelper.ClearFolder(outputFolder);
         }
 
-        [Fact]
+        [RegistryFact]
         public async Task GivenAnImageReferenceAndOutputFolder_WhenPullOciFiles_CorrectFilesWillBeWrittenToFolderAsync()
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             string imageReference = _testMultiLayersImageReference;
             string outputFolder = "TestData/testMultiLayers";
             var testManager = new OciFileManager(_containerRegistryServer, outputFolder);
@@ -139,14 +122,9 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests
             DirectoryHelper.ClearFolder(outputFolder);
         }
 
-        [Fact]
+        [RegistryFact]
         public async Task GivenAnImageReferenceAndInputFolder_WhenPushOciFiles_CorrectImageWillBePushedAsync()
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             string imageReference = _containerRegistryServer + "/templatetest:test";
             string inputFolder = "TestData/UserFolder";
             var testManager = new OciFileManager(_containerRegistryServer, inputFolder);

@@ -16,11 +16,29 @@ using Microsoft.Azure.ContainerRegistry;
 using Microsoft.Azure.ContainerRegistry.Models;
 using Microsoft.Health.Fhir.TemplateManagement.Models;
 using Microsoft.Rest;
+using Xunit;
 
 namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
 {
+    public sealed class AcrFactAttribute : FactAttribute
+    {
+        public AcrFactAttribute() => Skip = ContainerRegistry.SkipReason;
+    }
+
+    public sealed class AcrTheoryAttribute : TheoryAttribute
+    {
+        public AcrTheoryAttribute() => Skip = ContainerRegistry.SkipReason;
+    }
+
     public class ContainerRegistry
     {
+        // The authenticated ACR client cannot use the anonymous ORAS loopback fixture.
+        internal static string SkipReason =>
+            string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TestContainerRegistryServer")) ||
+            string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TestContainerRegistryPassword"))
+                ? "Requires a separately configured Azure Container Registry and credentials."
+                : null;
+
         public ContainerRegistryInfo GetTestContainerRegistryInfo()
         {
             var containerRegistry = new ContainerRegistryInfo
@@ -29,7 +47,7 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
                 ContainerRegistryUsername = Environment.GetEnvironmentVariable("TestContainerRegistryServer")?.Split('.')[0],
                 ContainerRegistryPassword = Environment.GetEnvironmentVariable("TestContainerRegistryPassword"),
             };
-            if (containerRegistry == null || string.IsNullOrEmpty(containerRegistry.ContainerRegistryServer))
+            if (SkipReason != null)
             {
                 return null;
             }
@@ -43,7 +61,7 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
 
             if (imageInfo.Registry != registry.ContainerRegistryServer)
             {
-                return;
+                throw new InvalidOperationException("The fixture image must use the configured test registry.");
             }
 
             await PushTemplateCollection(registry, imageInfo.ImageName, imageInfo.Tag, templateFiles);

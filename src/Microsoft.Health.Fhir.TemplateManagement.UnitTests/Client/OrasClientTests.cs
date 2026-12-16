@@ -24,7 +24,6 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests.Client
         private readonly string _testMultiLayerImageReference;
         private string _testOneLayerImageDigest;
         private string _testMultiLayerImageDigest;
-        private bool _isOrasValid = true;
         private const string _orasCacheEnvironmentVariableName = "ORAS_CACHE";
 
         public OrasClientTests()
@@ -40,7 +39,6 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests.Client
         {
             _testOneLayerImageDigest = await OrasUtility.PushOneLayerImageAsync(_testOneLayerImageReference);
             _testMultiLayerImageDigest = await OrasUtility.PushMultiLayersImageAsync(_testMultiLayerImageReference);
-            _isOrasValid = !(_testOneLayerImageDigest == null || _testMultiLayerImageDigest == null);
         }
 
         public Task DisposeAsync()
@@ -70,30 +68,20 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests.Client
             yield return new object[] { @" " };
         }
 
-        [Theory]
+        [RegistryTheory]
         [MemberData(nameof(GetInValidFolder))]
         public async Task GivenInValidOutputFolder_WhenPullUseOras_ExceptionWillBeThrownAsync(string outputFolder)
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             string imageReference = _testOneLayerImageReference;
             var imageInfo = ImageInfo.CreateFromImageReference(imageReference);
             OrasClient orasClient = new OrasClient(_containerRegistryServer, outputFolder);
             await Assert.ThrowsAsync<OciClientException>(async () => await orasClient.PullImageAsync(imageInfo.ImageName, imageInfo.Tag));
         }
 
-        [Theory]
+        [RegistryTheory]
         [MemberData(nameof(GetValidFolder))]
         public async Task GivenValidOutputFolder_WhenPullImageUseOras_ImageWillBePulledAsync(string outputFolder)
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             outputFolder = "testpull" + outputFolder;
 
             DirectoryHelper.ClearFolder(outputFolder);
@@ -108,15 +96,10 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests.Client
             DirectoryHelper.ClearFolder(outputFolder);
         }
 
-        [Theory]
+        [RegistryTheory]
         [MemberData(nameof(GetInvalidReference))]
         public async Task GivenAnInValidImageReference_WhenPullAndPushImageUseOras_ExceptionWillBeThrown(string imageName, string tag)
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             DirectoryHelper.ClearFolder("TestData/PushTest");
 
             Directory.CreateDirectory("TestData/PushTest");
@@ -132,15 +115,10 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests.Client
             DirectoryHelper.ClearFolder("TestData/PushTest");
         }
 
-        [Theory]
+        [RegistryTheory]
         [MemberData(nameof(GetValidFolder))]
         public async Task GivenValidInputFolder_WhenPushUseOras_ImageWillBePushedAsync(string outputFolder)
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             outputFolder = "testpush" + outputFolder;
 
             DirectoryHelper.ClearFolder(outputFolder);
@@ -157,14 +135,9 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests.Client
             DirectoryHelper.ClearFolder(outputFolder);
         }
 
-        [Fact]
+        [RegistryFact]
         public async Task GivenAValidImageReference_WhenPushImageUseOras_ImageWillBePushedAsync()
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             DirectoryHelper.ClearFolder("TestData/PushTest");
 
             Directory.CreateDirectory("TestData/PushTest");
@@ -179,14 +152,9 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests.Client
             DirectoryHelper.ClearFolder("TestData/PushTest");
         }
 
-        [Fact]
+        [RegistryFact]
         public async Task GivenAValidImageReference_WhenPushEmptyImageUseOras_ImageWillNotBePushedAsync()
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             DirectoryHelper.ClearFolder("TestData/Empty");
 
             Directory.CreateDirectory("TestData/Empty");
@@ -198,14 +166,9 @@ namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests.Client
             DirectoryHelper.ClearFolder("TestData/Empty");
         }
 
-        [Fact]
+        [RegistryFact]
         public async Task GivenAValidImageReference_WhenPullImageUseOras_ImageWillBePulledAsync()
         {
-            if (!_isOrasValid)
-            {
-                return;
-            }
-
             var folder = "TestData/PullTest";
             DirectoryHelper.ClearFolder(folder);
 

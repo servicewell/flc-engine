@@ -59,8 +59,6 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
         private readonly string _baseLayerTemplatePath = Path.Join(_testTarGzPath, "layerbase.tar.gz");
         private readonly string _userLayerTemplatePath = Path.Join(_testTarGzPath, "layer2.tar.gz");
         private static readonly ProcessorSettings _processorSettings = new ProcessorSettings();
-        private bool _isOrasValid = true;
-        private readonly string _orasErrorMessage = "Oras tool invalid.";
         private const string _orasCacheEnvironmentVariableName = "ORAS_CACHE";
         private const string _defaultOrasCacheEnvironmentVariable = ".oras/cache";
 
@@ -233,14 +231,9 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
             yield return new object[] { "microsofthealth/stu3tor4templates:default", "Stu3ToR4" };
         }
 
-        [Fact]
+        [AcrFact]
         public async Task GiveImageReference_WhenGetTemplateCollection_IfImageTooLarge_ExceptionWillBeThrownAsync()
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             var config = new TemplateCollectionConfiguration() { TemplateCollectionSizeLimitMegabytes = 0 };
             string imageReference = testOneLayerImageReference;
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(config));
@@ -248,28 +241,18 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
             await Assert.ThrowsAsync<ImageTooLargeException>(async () => await templateCollectionProvider.GetTemplateCollectionAsync());
         }
 
-        [Fact]
+        [AcrFact]
         public async Task GiveImageReference_WhenGetTemplateCollection_IfTemplateParsedFailed_ExceptionWillBeThrownAsync()
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             string imageReference = testInvalidTemplateImageReference;
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(_config));
             var templateCollectionProvider = factory.CreateTemplateCollectionProvider(imageReference, token);
             await Assert.ThrowsAsync<TemplateParseException>(async () => await templateCollectionProvider.GetTemplateCollectionAsync());
         }
 
-        [Fact]
+        [AcrFact]
         public async Task GiveImageReference_WhenGetTemplateCollection_IfImageDecompressedFailed_ExceptionWillBeThrownAsync()
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             string imageReference = testInvalidImageReference;
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(_config));
             var templateCollectionProvider = factory.CreateTemplateCollectionProvider(imageReference, token);
@@ -280,39 +263,24 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
         [MemberData(nameof(GetInvalidImageReference))]
         public void GiveInvalidImageReference_WhenGetTemplateCollection_ExceptionWillBeThrownAsync(string imageReference)
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(_config));
-            Assert.Throws<ImageReferenceException>(() => factory.CreateTemplateCollectionProvider(imageReference, token));
+            Assert.Throws<ImageReferenceException>(() => factory.CreateTemplateCollectionProvider(imageReference, "Bearer unused"));
         }
 
-        [Theory]
+        [AcrTheory]
         [MemberData(nameof(GetNotExistImageInfo))]
         public async Task GiveImageReference_WhenGetTemplateCollection_IfImageNotFound_ExceptionWillBeThrownAsync(string imageName, string tag)
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             string imageReference = string.Format("{0}/{1}:{2}", _containerRegistryInfo.ContainerRegistryServer, imageName, tag);
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(_config));
             var templateCollectionProvider = factory.CreateTemplateCollectionProvider(imageReference, token);
             await Assert.ThrowsAsync<ImageNotFoundException>(async () => await templateCollectionProvider.GetTemplateCollectionAsync());
         }
 
-        [Theory]
+        [AcrTheory]
         [MemberData(nameof(GetValidImageInfoWithTag))]
         public async Task GiveImageReference_WhenGetTemplateCollection_IfTokenInvalid_ExceptionWillBeThrownAsync(List<int> expectedTemplatesCounts, string imageName, string tag)
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             var fakeToken = "fakeToken";
             string imageReference = string.Format("{0}/{1}:{2}", _containerRegistryInfo.ContainerRegistryServer, imageName, tag);
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(_config));
@@ -323,15 +291,10 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
             Assert.NotNull(expectedTemplatesCounts);
         }
 
-        [Theory]
+        [AcrTheory]
         [MemberData(nameof(GetValidImageInfoWithTag))]
         public async Task GiveImageReference_WhenGetTemplateCollection_ACorrectTemplateCollectionWillBeReturnedAsync(List<int> expectedTemplatesCounts, string imageName, string tag)
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             string imageReference = string.Format("{0}/{1}:{2}", _containerRegistryInfo.ContainerRegistryServer, imageName, tag);
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(_config));
             var templateCollectionProvider = factory.CreateTemplateCollectionProvider(imageReference, token);
@@ -343,17 +306,10 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
             }
         }
 
-        [Theory]
+        [AcrTheory]
         [MemberData(nameof(GetValidOCIImageInfoWithTag))]
         public async Task GiveOCIImageReference_WhenGetTemplateCollection_ACorrectTemplateCollectionWillBeReturnedAsync(List<int> expectedTemplatesCounts, string imageName, string tag)
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
-            Assert.True(_isOrasValid, _orasErrorMessage);
-
             string imageReference = string.Format("{0}/{1}:{2}", _containerRegistryInfo.ContainerRegistryServer, imageName, tag);
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(_config));
             var templateCollectionProvider = factory.CreateTemplateCollectionProvider(imageReference, token);
@@ -365,16 +321,9 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
             }
         }
 
-        [Fact]
+        [AcrFact]
         public async Task GiveOCIImageReferenceWithDigest_WhenGetTemplateCollection_ACorrectTemplateCollectionWillBeReturnedAsync()
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
-            Assert.True(_isOrasValid, _orasErrorMessage);
-
             string imageReference = string.Format("{0}/{1}@{2}", _containerRegistryInfo.ContainerRegistryServer, "templatetest", testOneLayerImageDigest);
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(_config));
             var templateCollectionProvider = factory.CreateTemplateCollectionProvider(imageReference, token);
@@ -387,30 +336,20 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
             Assert.Equal(2, templateCollection.Count());
         }
 
-        [Theory]
+        [AcrTheory]
         [MemberData(nameof(GetHl7v2DataAndEntryTemplate))]
         public async Task GetTemplateCollectionFromAcr_WhenGivenHl7v2DataForConverting__ExpectedFhirResourceShouldBeReturnedAsync(string hl7v2Data, string entryTemplate)
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(_config));
             var templateCollectionProvider = factory.CreateTemplateCollectionProvider(testOneLayerImageReference, token);
             var templateCollection = await templateCollectionProvider.GetTemplateCollectionAsync();
             TestByTemplate(hl7v2Data, entryTemplate, templateCollection);
         }
 
-        [Theory]
+        [AcrTheory]
         [MemberData(nameof(GetHl7v2DataAndEntryTemplate))]
         public async Task GetTemplateCollectionFromAcr_WhenGivenHl7v2DataForConverting_IfTemplateNotExist_ExceptionWillBeThrownAsync(string hl7v2Data, string entryTemplate)
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             TemplateCollectionProviderFactory factory = new TemplateCollectionProviderFactory(cache, Options.Create(_config));
             var templateCollectionProvider = factory.CreateTemplateCollectionProvider(testMultiLayerImageReference, token);
             await Assert.ThrowsAsync<RenderException>(async () => TestByTemplate(hl7v2Data, entryTemplate, await templateCollectionProvider.GetTemplateCollectionAsync()));
@@ -560,33 +499,23 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
         [MemberData(nameof(GetHl7v2DataAndEntryTemplate))]
         public async Task GivenDefaultTemplateCollection_WhenConvertHl7v2DataCalled_ExpectedFhirResourceReturnedAsync(string hl7v2Data, string entryTemplate)
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             var templateCollectionProvider = GetDefaultTemplateCollectionProvider();
             var templateCollection = await templateCollectionProvider.GetTemplateCollectionAsync(CancellationToken.None);
-            TestByTemplate(hl7v2Data, entryTemplate, templateCollection);
+            TestByTemplate(hl7v2Data, entryTemplate, templateCollection, isDefaultTemplateProvider: true);
         }
 
         [Fact]
         public async Task GivenDefaultTemplateCollection_WhenConvertHl7v2DataCalledWithNonExistentDefaultTemplate_ExceptionWillBeThrownAsync()
         {
-            if (_containerRegistryInfo == null)
-            {
-                return;
-            }
-
             var templateCollectionProvider = GetDefaultTemplateCollectionProvider();
-            await Assert.ThrowsAsync<RenderException>(async () => TestByTemplate("ADT01-23.hl7", "NonExistentTemplate", await templateCollectionProvider.GetTemplateCollectionAsync(CancellationToken.None)));
+            await Assert.ThrowsAsync<RenderException>(async () => TestByTemplate(Path.Join(_sampleDataDirectory, "Hl7v2", "ADT01-23.hl7"), "NonExistentTemplate", await templateCollectionProvider.GetTemplateCollectionAsync(CancellationToken.None), isDefaultTemplateProvider: true));
         }
 
-        private void TestByTemplate(string inputFile, string entryTemplate, List<Dictionary<string, Template>> templateProvider)
+        private void TestByTemplate(string inputFile, string entryTemplate, List<Dictionary<string, Template>> templateProvider, bool isDefaultTemplateProvider = false)
         {
             var hl7v2Processor = new Hl7v2Processor(_processorSettings, FhirConverterLogging.CreateLogger<Hl7v2Processor>());
             var inputContent = File.ReadAllText(inputFile);
-            var actualContent = hl7v2Processor.Convert(inputContent, entryTemplate, new TemplateProvider(templateProvider));
+            var actualContent = hl7v2Processor.Convert(inputContent, entryTemplate, new TemplateProvider(templateProvider, isDefaultTemplateProvider));
 
             Assert.True(actualContent.Length != 0);
         }
@@ -629,30 +558,14 @@ namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
 
         private async Task OrasLogin()
         {
-            try
-            {
-                var command = $"login {_containerRegistryInfo.ContainerRegistryServer} -u {_containerRegistryInfo.ContainerRegistryUsername} -p {_containerRegistryInfo.ContainerRegistryPassword}";
-                await OrasClient.OrasExecutionAsync(command);
-            }
-            catch
-            {
-                _isOrasValid = false;
-            }
+            var command = $"login {_containerRegistryInfo.ContainerRegistryServer} -u {_containerRegistryInfo.ContainerRegistryUsername} -p {_containerRegistryInfo.ContainerRegistryPassword}";
+            await OrasClient.OrasExecutionAsync(command);
         }
 
         private async Task<string> ExecuteOrasCommandAsync(string command)
         {
-            try
-            {
-                var output = await OrasClient.OrasExecutionAsync(command, Directory.GetCurrentDirectory());
-                var digest = GetImageDigest(output);
-                return digest.Value;
-            }
-            catch
-            {
-                _isOrasValid = false;
-                return null;
-            }
+            var output = await OrasClient.OrasExecutionAsync(command, Directory.GetCurrentDirectory());
+            return GetImageDigest(output).Value;
         }
 
         private Digest GetImageDigest(string input)

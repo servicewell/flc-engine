@@ -7,11 +7,10 @@ parameters:
 
 steps:
 - task: UseDotNet@2
-  displayName: Use .NET Core sdk
+  displayName: Use .NET 10 SDK
   inputs:
-    version: 8.0.x
-    selectOrConfig: configs
-    nugetConfigPath: nuget.config
+    version: '10.0.x'
+    packageType: sdk
 
 - ${{ if eq(parameters.analyzeBinaries, 'true') }}:
   - task: DownloadBuildArtifacts@0

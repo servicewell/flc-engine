@@ -60,6 +60,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
             }
 
             Assert.Equal(new[] { "InputDeserializationDuration", "TotalDuration" }, logger.Events.Select(e => e.Metric));
+
             // The measured inner and outer intervals bound the durations without assuming a scheduling latency.
             Assert.InRange(logger.Events[0].Duration, parser.ElapsedMilliseconds, logger.Events[1].Duration);
             Assert.InRange(logger.Events[1].Duration, logger.Events[0].Duration, outer.Elapsed.TotalMilliseconds);
@@ -80,9 +81,11 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
             }
         }
 
+        private sealed record TelemetryEvent(string Metric, double Duration);
+
         private sealed class RecordingLogger : ILogger<JsonProcessor>
         {
-            public List<(string Metric, double Duration)> Events { get; } = new List<(string, double)>();
+            public List<TelemetryEvent> Events { get; } = new List<TelemetryEvent>();
 
             public IDisposable BeginScope<TState>(TState state) => null;
 
@@ -93,7 +96,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
                 Assert.Equal(LogLevel.Information, level);
                 var fields = Assert.IsAssignableFrom<IEnumerable<KeyValuePair<string, object>>>(state).ToDictionary(p => p.Key, p => p.Value);
                 Assert.Equal("{Metric}: {Duration} milliseconds.", fields["{OriginalFormat}"]);
-                Events.Add((Assert.IsType<string>(fields["Metric"]), Assert.IsType<double>(fields["Duration"])));
+                Events.Add(new TelemetryEvent(Assert.IsType<string>(fields["Metric"]), Assert.IsType<double>(fields["Duration"])));
             }
         }
     }

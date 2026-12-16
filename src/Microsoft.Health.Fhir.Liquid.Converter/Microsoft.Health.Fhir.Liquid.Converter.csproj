@@ -8,7 +8,8 @@
       <PackageId>Servicewell.Fhir.Liquid.Converter</PackageId>
       <Description>An open source tool by Service Well AB for converting healthcare data to HL7 FHIR using Liquid templates,
          with extended support for terminology translation and FHIR Implementation Guides integration.</Description>
-      <Authors>Servicewell</Authors>
+      <Authors>Service Well AB</Authors>
+      <Copyright>Copyright 2025 Service Well AB for its modifications. Additional rights and notices in NOTICE and LICENSE-MICROSOFT.txt.</Copyright>
       <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
       <RepositoryUrl>https://github.com/servicewell/flc-engine</RepositoryUrl>
       <PackageProjectUrl>https://github.com/servicewell/flc-engine</PackageProjectUrl>
@@ -37,7 +38,7 @@
 		</ItemGroup>
 	
   <ItemGroup>
-    <None Include="..\..\README.md;..\..\LICENSE;..\..\LICENSE-MICROSOFT.txt" Pack="true" PackagePath="\" />
+    <None Include="..\..\README.md;..\..\LICENSE;..\..\LICENSE-MICROSOFT.txt;..\..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
   
   <ItemGroup>

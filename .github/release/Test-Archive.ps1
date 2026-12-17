@@ -45,6 +45,34 @@ function Assert-Bytes([string] $Name, [string] $Source) {
     } finally { $stream.Dispose() }
 }
 
+# Exact archive inventories also exclude loose templates and optional adapters.
+# Check the managed binaries themselves without loading or executing package code.
+function Assert-AssemblyBoundary([string] $Path, [string[]] $AllowedResources) {
+    $stream = [IO.MemoryStream]::new()
+    try {
+        $entry = $zip.GetEntry($Path).Open()
+        try { $entry.CopyTo($stream) } finally { $entry.Dispose() }
+        $stream.Position = 0
+        $pe = [System.Reflection.PortableExecutable.PEReader]::new($stream)
+        try {
+            $reader = [System.Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
+            $resources = foreach ($handle in $reader.ManifestResources) {
+                $reader.GetString($reader.GetManifestResource($handle).Name)
+            }
+            if ($resources.Count -ne $AllowedResources.Count -or
+                ($resources | Where-Object { $_ -cnotin $AllowedResources })) {
+                throw "Unexpected embedded resources in $Path"
+            }
+            foreach ($handle in $reader.AssemblyReferences) {
+                $name = $reader.GetString($reader.GetAssemblyReference($handle).Name)
+                if ($name -match '^(FLC\.PackageManagement|Microsoft\.Health\.Fhir\.TemplateManagement|Azure\.|Microsoft\.Data\.Sql|SQLitePCLRaw)') {
+                    throw "Unexpected adapter reference $name in $Path"
+                }
+            }
+        } finally { $pe.Dispose() }
+    } finally { $stream.Dispose() }
+}
+
 $version = '1.0.0'
 $repository = 'https://github.com/servicewell/flc-engine'
 $library = 'Microsoft.Health.Fhir.Liquid.Converter'
@@ -55,7 +83,11 @@ Assert-Graph engine "src/$library/obj/project.assets.json"
 Assert-Graph cli "src/$assembly/obj/project.assets.json"
 $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $Archive).Path)
 try {
+    if ($zip.Entries.FullName -match '(^|/)(Templates|SampleData|Ccda|Hl7v2|Stu3ToR4)/|\.liquid$|/(FLC\.PackageManagement|Microsoft\.Health\.Fhir\.TemplateManagement)\.') {
+        throw 'Reference mappings or optional adapters are outside the distribution'
+    }
     Assert-Inventory "$Product.files" $zip.Entries.FullName
+    $resources = @("$library.Resources.resources", "$library.meta-schema.json")
     foreach ($entry in $zip.Entries) {
         if (($entry.ExternalAttributes -band 0xF0000000) -eq 0xA0000000) { throw 'Unexpected symbolic link' }
     }
@@ -80,6 +112,7 @@ try {
                 throw 'Direct dependencies differ from the license inventory'
             }
             $tfm = $group.targetFramework
+            Assert-AssemblyBoundary "lib/$tfm/$library.dll" $resources
             foreach ($ext in 'dll','pdb','xml') {
                 Assert-Bytes "lib/$tfm/$library.$ext" "src/$library/bin/Release/$tfm/$library.$ext"
             }
@@ -87,6 +120,8 @@ try {
     } else {
         $verb = 'flc'
         $prefix = 'tools/net10.0/any/'
+        Assert-AssemblyBoundary "$prefix$library.dll" $resources
+        Assert-AssemblyBoundary "$prefix$assembly.dll" @()
         $command = ([xml](Read-Entry "${prefix}DotnetToolSettings.xml")).DotNetCliTool.Commands.Command
         $deps = (Read-Entry "$prefix$assembly.deps.json" | ConvertFrom-Json -AsHashtable).libraries
         if ($meta.packageTypes.packageType.name -cne 'DotnetTool' -or $command.Name -cne $verb -or

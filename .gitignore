@@ -371,4 +371,5 @@ FodyWeavers.xsd
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/publish.yml
+!/.github/workflows/release-verify.yml
 .azure-pipelines/

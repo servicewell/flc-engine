@@ -60,6 +60,14 @@ jobs:
           ./.github/release/Test-Archive.ps1 -Product engine -Archive bin/feed/Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg
           ./.github/release/Test-Archive.ps1 -Product cli -Archive bin/feed/Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg
           Copy-Item -LiteralPath bin/feed/Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg,bin/feed/Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg -Destination $env:RUNNER_TEMP
+      - name: Measure embedded components and enforce production approvals
+        shell: pwsh
+        env:
+          TARGET: ${{ inputs.target }}
+          FLC_RELEASE: ${{ vars.FLC_RELEASE }}
+        run: |
+          ./.github/release/Test-Components.ps1 -Product engine -Archive "$env:RUNNER_TEMP/Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg" -RequireApproval:($env:TARGET -ceq 'engine')
+          ./.github/release/Test-Components.ps1 -Product cli -Archive "$env:RUNNER_TEMP/Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg" -RequireApproval:($env:TARGET -ceq 'cli')
       - name: Record verified SHA-256 checksums
         id: hash
         shell: bash
@@ -129,6 +137,13 @@ jobs:
           SHA256: ${{ needs.verify.outputs.sha256 }}
           ENVIRONMENT_ID: ${{ needs.verify.outputs.environment_id }}
         run: node .github/release/gate.mjs publish
+      - name: Recompute approved component hashes from the downloaded archive
+        shell: pwsh
+        env:
+          FILE: ${{ steps.approved.outputs.file }}
+          FLC_RELEASE: ${{ vars.FLC_RELEASE }}
+          TARGET: ${{ inputs.target }}
+        run: ./.github/release/Test-Components.ps1 -Archive "verified/$env:FILE" -Product $env:TARGET -RequireApproval
       - name: Exchange OIDC for a temporary key under the servicewell policy
         id: login
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0

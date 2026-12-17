@@ -21,52 +21,55 @@ function fixture() {
     GITHUB_REPOSITORY_OWNER_ID: '90608236', GITHUB_ACTOR: 'dispatcher', GITHUB_TRIGGERING_ACTOR: 'trigger',
     ENVIRONMENT_ID: '42', SHA256: hash, NUGET_USER: 'policy-creator'
   }
-  const record = { owner: 'servicewell', sha, file, rights: 'rights-1', release: 'decision-2' }
+  const record = { owner: 'servicewell', sha, file, rights: 'rights-1', release: 'decision-2',
+    components: { engineNet10: hash, engineNet8: hash },
+    baselineReview: 'review-3', baselineSha256: 'dc6021c3b29eb8e6c463d5d1cd14a2013a03c9dd2ea0dcc6638785399cc92ee5' }
   const rule = { type: 'required_reviewers', prevent_self_review: true, reviewers: [{ type: 'Team' }] }
   const protection = { name, id: 42, can_admins_bypass: false, protection_rules: [rule],
     deployment_branch_policy: { custom_branch_policies: true } }
   const policy = { total_count: 1, branch_policies: [{ name: branch, type: 'branch' }] }
-  const ci = { conclusion: 'success', head_sha: sha, head_branch: branch, event: 'workflow_dispatch',
-    path: '.github/workflows/verify.yml' }
+  const ci = { id: 33, status: 'completed', conclusion: 'success', head_sha: sha, head_branch: branch, event: 'workflow_dispatch',
+    path: '.github/workflows/release-verify.yml' }
   const review = { state: 'approved', user: { type: 'User', login: 'reviewer' },
     environments: [{ id: 42, name }], comment: 'approve ' + file + ' ' + hash }
   const head = { protected: true, commit: { sha } }
+  const jobList = { total_count: 12, jobs: ['ubuntu-latest', 'windows-latest', 'macos-latest'].flatMap(os =>
+    ['Engine', 'CLI', 'FHIR', 'Reference'].map(gate => ({ name: 'Release ' + gate + ' / ' + os, conclusion: 'success' }))) }
   const api = async path => {
+    if (path === '/actions/runs/33/jobs?filter=latest&per_page=100') return jobList
     if (path === '/branches/' + encodeURIComponent(branch)) return head
-    if (path.startsWith('/actions/workflows/verify.yml/runs?')) return { workflow_runs: [ci] }
+    if (path.startsWith('/actions/workflows/release-verify.yml/runs?')) return { workflow_runs: [ci] }
     if (path === '/environments/' + name) return protection
     if (path === '/environments/' + name + '/deployment-branch-policies') return policy
     if (path === '/actions/runs/88/approvals') return [review]
     throw Error('Unexpected API request')
   }
-  const requests = []
   async function run(phase = 'publish') {
-    return authorize({ ...env, FLC_RELEASE: JSON.stringify(record) }, phase, api, (id, version, digest) => {
-      assert.equal(digest, hash)
-      requests.push(id + '@' + version)
-    })
+    return authorize({ ...env, FLC_RELEASE: JSON.stringify(record) }, phase, api)
   }
-  return { env, record, rule, protection, policy, ci, review, head, requests, run }
+  return { env, record, rule, protection, policy, ci, review, head, jobList, run }
 }
 
 test('independent approval is required only after staging', async () => {
   const f = fixture()
   assert.deepEqual(await f.run(), { file, environmentId: 42 })
-  assert.deepEqual(f.requests, [])
   f.review.state = 'rejected'
   assert.equal((await f.run('stage')).file, file)
   await assert.rejects(f.run())
 })
 
-test('CLI is a separate release and requires the signed Engine from NuGet', async () => {
+test('CLI needs its own record and embedded Engine, independent of NuGet availability', async () => {
   const f = fixture()
   f.env.TARGET = 'cli'
   await assert.rejects(f.run('stage'))
   f.record.file = 'Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg'
   await assert.rejects(f.run('stage'))
-  f.record.engineSha256 = hash
+  f.record.components = { engineNet10: hash, cli: hash }
   assert.equal((await f.run('stage')).file, f.record.file)
-  assert.deepEqual(f.requests, ['servicewell.fhir.liquid.converter@1.0.0'])
+  f.review.comment = 'approve ' + f.record.file + ' ' + hash
+  assert.equal((await f.run()).file, f.record.file)
+  delete f.record.components.engineNet10
+  await assert.rejects(f.run())
 })
 
 for (const [reason, change] of Object.entries({
@@ -81,6 +84,20 @@ for (const [reason, change] of Object.entries({
   'wrong product': f => { f.record.file += '.extra' },
   'missing rights': f => { delete f.record.rights },
   'missing release decision': f => { delete f.record.release },
+  'unapproved Engine': f => { delete f.record.components.engineNet10 },
+  'invalid component digest': f => { f.record.components.engineNet10 = 'unknown' },
+  'extra component': f => { f.record.components.mcp = hash },
+  'same rights and release record': f => { f.record.rights = f.record.release },
+  'missing baseline review': f => { delete f.record.baselineReview },
+  'reused baseline review': f => { f.record.baselineReview = f.record.rights },
+  'different baseline': f => { f.record.baselineSha256 = hash },
+  'missing net8': f => { delete f.record.components.engineNet8 },
+  'full verification substituted': f => { f.ci.path = '.github/workflows/' + 'verify.yml' },
+  'PR verification': f => { f.ci.event = 'pull_request' },
+  'wrong verification branch': f => { f.ci.head_branch = 'other' },
+  'skipped job': f => { f.jobList.jobs[0].conclusion = 'skipped' },
+  'missing job': f => { f.jobList.jobs.pop() },
+  'incomplete jobs page': f => { f.jobList.total_count++ },
   'failed CI': f => { f.ci.conclusion = 'failure' },
   'CI on different SHA': f => { f.ci.head_sha = 'different' },
   'unavailable reviewer protection': f => { f.protection.protection_rules = [] },

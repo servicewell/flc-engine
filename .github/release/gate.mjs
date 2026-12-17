@@ -16,16 +16,7 @@ const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value
 const reference = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._/-]{2,99}$/.test(value)
 const hash = data => createHash('sha256').update(data).digest('hex')
 
-// NuGet adds a repository signature. Pin the reviewed registry bytes, not the pre-push ZIP.
-async function checkPublished(id, version, expected) {
-  assert(digest(expected), 'Missing predecessor checksum for ' + id)
-  const url = 'https://api.nuget.org/v3-flatcontainer/' + id + '/' + version + '/' + id + '.' + version + '.nupkg'
-  const response = await fetch(url, { signal: AbortSignal.timeout(60000) })
-  assert(response.ok && hash(Buffer.from(await response.arrayBuffer())) === expected,
-    'Missing or unapproved predecessor ' + id + ' ' + version)
-}
-
-export async function authorize(env, phase, api, checkPackage = checkPublished) {
+export async function authorize(env, phase, api) {
   assert(['stage', 'publish'].includes(phase) && products.has(env.TARGET), 'Unknown release request')
   const file = products.get(env.TARGET)
   const ref = 'refs/heads/' + branch
@@ -42,14 +33,27 @@ export async function authorize(env, phase, api, checkPackage = checkPublished) 
     reference(record.rights) && reference(record.release) && record.rights !== record.release,
     'Missing exact revision, rights-holder clearance or separate release authorization')
 
+  const keys = env.TARGET === 'engine' ? ['engineNet10', 'engineNet8'] : ['cli', 'engineNet10']
+  assert.deepEqual(Object.keys(record.components ?? {}).sort(), keys, 'Wrong component set')
+  assert(keys.every(key => digest(record.components[key])), 'Missing component SHA-256')
+  const baseline = hash(readFileSync(new URL('./reference-baseline.json', import.meta.url)))
+  assert(record.baselineSha256 === baseline && reference(record.baselineReview) &&
+    ![record.rights, record.release].includes(record.baselineReview), 'Missing separate review of this baseline')
+
   const head = await api('/branches/' + encodeURIComponent(branch))
   assert(head.protected === true && head.commit.sha === record.sha, 'Protected branch moved')
-  const runs = await api('/actions/workflows/verify.yml/runs?event=workflow_dispatch&branch=' +
+  const runs = await api('/actions/workflows/release-verify.yml/runs?event=workflow_dispatch&branch=' +
     encodeURIComponent(branch) + '&head_sha=' + record.sha + '&per_page=1')
   const ci = runs.workflow_runs[0]
-  assert(ci?.conclusion === 'success' && ci.head_sha === record.sha && ci.head_branch === branch &&
-    ci.event === 'workflow_dispatch' && ci.path === '.github/workflows/verify.yml',
-    'Full verification must pass on this exact revision')
+  assert(ci?.status === 'completed' && ci.conclusion === 'success' && Number.isSafeInteger(ci.id) && ci.head_sha === record.sha && ci.head_branch === branch &&
+    ci.event === 'workflow_dispatch' && ci.path === '.github/workflows/release-verify.yml',
+    'Release verification must pass on this exact revision')
+  const result = await api('/actions/runs/' + ci.id + '/jobs?filter=latest&per_page=100')
+  const expected = ['ubuntu-latest', 'windows-latest', 'macos-latest'].flatMap(os =>
+    ['Engine', 'CLI', 'FHIR', 'Reference'].map(gate => 'Release ' + gate + ' / ' + os))
+  assert(result.total_count === expected.length && result.jobs.every(job => job.conclusion === 'success'),
+    'Incomplete release verification')
+  assert.deepEqual(result.jobs.map(job => job.name).sort(), expected.sort(), 'Missing required release job')
 
   // Referencing a missing environment directly in a job can silently create it without rules.
   const path = '/environments/' + environment
@@ -63,9 +67,6 @@ export async function authorize(env, phase, api, checkPackage = checkPublished) 
   assert(policies.total_count === 1 && policies.branch_policies[0].name === branch &&
     policies.branch_policies[0].type === 'branch', 'Allow only the protected release branch')
 
-  if (env.TARGET === 'cli') {
-    await checkPackage('servicewell.fhir.liquid.converter', '1.0.0', record.engineSha256)
-  }
   if (phase === 'publish') {
     assert(digest(env.SHA256) && env.ENVIRONMENT_ID === String(protection.id), 'Review target changed')
     const approvals = await api('/actions/runs/' + env.GITHUB_RUN_ID + '/approvals')

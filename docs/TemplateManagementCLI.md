@@ -1,3 +1,7 @@
+# Legacy template registry commands
+
+These instructions describe earlier versions of the CLI. The standard CLI no longer includes `pull` or `push`. See the [migration guide](CLI-migration.md) for the current workflow.
+
 The $convert-data operation in the FHIR Server for Azure takes templateCollectionReference parameter, which refers to an [OCI image ](https://github.com/opencontainers/image-spec) on [Azure Container Registry (ACR)](https://azure.microsoft.com/en-us/services/container-registry/). It is the image containing Liquid templates to use for conversion.
 
 The Template Management CLI tool is mean to pull, push, and manage the templates on the ACR.

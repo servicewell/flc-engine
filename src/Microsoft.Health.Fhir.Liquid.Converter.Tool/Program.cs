@@ -20,7 +20,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.Tool
 {
     public class Program
     {
-        public static async Task<int> Main(string[] args)
+        public static Task<int> Main(string[] args)
         {
 #if DEBUG
             var appSettings = GetAppSettings();
@@ -31,33 +31,23 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.Tool
                 Console.ReadLine();
             }
 #endif
-            var parseResult = Parser.Default.ParseArguments<ConverterOptions, PullTemplateOptions, PushTemplateOptions,
-                PackageManagementOptions, PackageManagementListOptions, PackageManagementValidateOptions, FlcConvertOptions>(args);
             try
             {
-                int exitCode = 0;
-
+                // Use the verb parser even with one verb so unknown commands cannot run a conversion.
+                var parseResult = Parser.Default.ParseArguments(args, typeof(ConverterOptions));
                 parseResult.WithParsed<ConverterOptions>(ConverterLogicHandler.Convert);
-                await parseResult.WithParsedAsync<PullTemplateOptions>(TemplateManagementLogicHandler.PullAsync);
-                await parseResult.WithParsedAsync<PushTemplateOptions>(TemplateManagementLogicHandler.PushAsync);
-                await parseResult.WithParsedAsync<PackageManagementOptions>(PackageManagementLogicHandler.ImportPackage);
-                await parseResult.WithParsedAsync<PackageManagementListOptions>(PackageManagementLogicHandler.ListPackages);
-                await parseResult.WithParsedAsync<PackageManagementValidateOptions>(
-                    async options => exitCode = await PackageManagementLogicHandler.ValidatePackage(options));
-                await parseResult.WithParsedAsync<FlcConvertOptions>(FlcConverterLogicHandler.FlcConvert);
                 parseResult.WithNotParsed(HandleOptionsParseError);
-
-                return exitCode;
+                return Task.FromResult(0);
             }
             catch (PostprocessException ex)
             {
                 Console.Error.WriteLine($"PostProcess failed: {ex.Message}");
-                return (int)ex.FhirConverterErrorCode;
+                return Task.FromResult((int)ex.FhirConverterErrorCode);
             }
             catch (Exception ex)
             {
                 Console.Error.WriteLine($"Process failed: {ex.Message}");
-                return -1;
+                return Task.FromResult(-1);
             }
         }
 

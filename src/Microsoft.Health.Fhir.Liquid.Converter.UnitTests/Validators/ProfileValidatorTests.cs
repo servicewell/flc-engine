@@ -21,6 +21,8 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
     {
         private const string FhirCorePackageName = "hl7.fhir.r4.core";
         private const string FhirCorePackageVersion = "4.0.1";
+        // Resolve only the requested R4 definitions, even when other FHIR versions share the cache.
+        private static readonly string R4Directory = Path.Combine(Platform.GetFhirPackageRoot(), $"{FhirCorePackageName}#{FhirCorePackageVersion}", "package");
         private static readonly Uri PackageServerUrl = new ("https://packages.fhir.org");
         private static readonly Lazy<Task> PackageInitialization = new Lazy<Task>(EnsureFhirCorePackageAsync);
         private static readonly Lazy<string> ExampleJson = new Lazy<string>(LoadExampleJson);
@@ -41,7 +43,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
 
             try
             {
-                ProfileValidator.Validate(new FhirModel.Patient());
+                ProfileValidator.Validate(new FhirModel.Patient(), R4Directory);
                 var errorOutput = errorWriter.ToString();
                 Assert.Contains("Warning: Skipping validation for Patient resource (id: unknown) - no Meta.Profile declaration found.", errorOutput);
             }
@@ -54,9 +56,8 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
         [Fact]
         public void Validate_Should_Pass_For_Valid_Resource_With_Profile()
         {
-            var fhirJsonParser = new FhirJsonParser();
-            var taskExample = fhirJsonParser.Parse<FhirModel.Patient>(ExampleJson.Value);
-            var exception = Record.Exception(() => ProfileValidator.Validate(taskExample));
+            var taskExample = CreatePatientWithProfile();
+            var exception = Record.Exception(() => ProfileValidator.Validate(taskExample, R4Directory));
             Assert.Null(exception);
         }
 
@@ -64,10 +65,10 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
         public void Validate_Should_Fail_For_Invalid_Resource_With_Profile()
         {
             var schedule = CreateNonCompliantSchedule();
-            var ex = Assert.Throws<PostprocessException>(() => ProfileValidator.Validate(schedule));
+            var ex = Assert.Throws<PostprocessException>(() => ProfileValidator.Validate(schedule, R4Directory));
             Assert.Equal(
-                "Overall result: FAILURE (1 errors and 0 warnings)\r\n" +
-                "[ERROR] Instance count for 'Schedule.actor' is 0, which is not within the specified cardinality of 1..* (at Schedule)\r\n",
+                "Overall result: FAILURE (1 errors and 0 warnings)" + Environment.NewLine +
+                "[ERROR] Missing required member: 'actor'(further diagnostics: ElementDefinition trace: Schedule) (at Schedule)" + Environment.NewLine,
                 ex.Message);
             Assert.Equal(FhirConverterErrorCode.InvalidByProfileError, ex.FhirConverterErrorCode);
         }
@@ -76,7 +77,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
         public void Validate_Should_Pass_For_Empty_Bundle()
         {
             var bundle = new FhirModel.Bundle();
-            var exception = Record.Exception(() => ProfileValidator.Validate(bundle));
+            var exception = Record.Exception(() => ProfileValidator.Validate(bundle, R4Directory));
             Assert.Null(exception);
         }
 
@@ -97,7 +98,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
 
             try
             {
-                ProfileValidator.Validate(bundle);
+                ProfileValidator.Validate(bundle, R4Directory);
                 var errorOutput = errorWriter.ToString();
                 Assert.Contains("Warning: Skipping validation for Patient resource (id: unknown) - no Meta.Profile declaration found.", errorOutput);
             }
@@ -127,10 +128,10 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
                 },
             };
 
-            var ex = Assert.Throws<PostprocessException>(() => ProfileValidator.Validate(bundle));
+            var ex = Assert.Throws<PostprocessException>(() => ProfileValidator.Validate(bundle, R4Directory));
             Assert.Equal(
-                "Validation failed for bundle entry 0: Overall result: FAILURE (1 errors and 0 warnings)\r\n" +
-                "[ERROR] Instance count for 'Patient.communication.language' is 0, which is not within the specified cardinality of 1..1 (at Patient.communication[0])\r\n",
+                "Validation failed for bundle entry 0: Overall result: FAILURE (1 errors and 0 warnings)" + Environment.NewLine +
+                "[ERROR] Missing required member: 'language'(further diagnostics: ElementDefinition trace: Patient.communication) (at Patient.communication[0])" + Environment.NewLine,
                 ex.Message);
             Assert.Equal(FhirConverterErrorCode.InvalidByProfileError, ex.FhirConverterErrorCode);
         }
@@ -147,7 +148,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
                 },
             };
 
-            var exception = Record.Exception(() => ProfileValidator.Validate(bundle));
+            var exception = Record.Exception(() => ProfileValidator.Validate(bundle, R4Directory));
             Assert.Null(exception);
         }
 
@@ -175,14 +176,14 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
                 Type = FhirModel.Bundle.BundleType.Collection,
                 Entry = new List<FhirModel.Bundle.EntryComponent>
                 {
-                    new FhirModel.Bundle.EntryComponent { Resource = patient },
+                    new FhirModel.Bundle.EntryComponent { FullUrl = $"https://example.org/Patient/{patient.Id}", Resource = patient },
                 },
             };
 
-            var ex = Assert.Throws<PostprocessException>(() => ProfileValidator.Validate(bundle));
+            var ex = Assert.Throws<PostprocessException>(() => ProfileValidator.Validate(bundle, R4Directory));
             Assert.Equal(
-                "Overall result: FAILURE (1 errors and 0 warnings)\r\n" +
-                "[ERROR] Instance count for 'Patient.communication.language' is 0, which is not within the specified cardinality of 1..1 (at Bundle.entry[0].resource[0].communication[0])\r\n",
+                "Overall result: FAILURE (1 errors and 0 warnings)" + Environment.NewLine +
+                "[ERROR] Missing required member: 'language'(further diagnostics: ElementDefinition trace: Bundle.entry.resource->Patient.communication) (at Bundle.entry[0].resource[0].communication[0])" + Environment.NewLine,
                 ex.Message);
             Assert.Equal(FhirConverterErrorCode.InvalidByProfileError, ex.FhirConverterErrorCode);
         }
@@ -203,11 +204,11 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
                 Type = FhirModel.Bundle.BundleType.Collection,
                 Entry = new List<FhirModel.Bundle.EntryComponent>
                 {
-                    new FhirModel.Bundle.EntryComponent { Resource = patient },
+                    new FhirModel.Bundle.EntryComponent { FullUrl = $"https://example.org/Patient/{patient.Id}", Resource = patient },
                 },
             };
 
-            var exception = Record.Exception(() => ProfileValidator.Validate(bundle));
+            var exception = Record.Exception(() => ProfileValidator.Validate(bundle, R4Directory));
             Assert.Null(exception);
         }
 
@@ -222,12 +223,31 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
                 tasks.Add(Task.Run(() =>
                 {
                     var patient = CreatePatientWithProfile();
-                    ProfileValidator.Validate(patient);
+                    ProfileValidator.Validate(patient, R4Directory);
                 }));
             }
 
             var exception = await Record.ExceptionAsync(() => Task.WhenAll(tasks)).ConfigureAwait(false);
             Assert.Null(exception);
+        }
+
+        [Fact]
+        public void Validate_Should_Reject_Profiled_Collection_Without_FullUrl()
+        {
+            var bundle = new FhirModel.Bundle
+            {
+                Type = FhirModel.Bundle.BundleType.Collection,
+                Meta = new FhirModel.Meta { Profile = new[] { "http://hl7.org/fhir/StructureDefinition/Bundle" } },
+                Entry = new List<FhirModel.Bundle.EntryComponent>
+                {
+                    new FhirModel.Bundle.EntryComponent { Resource = CreatePatientWithProfile() },
+                },
+            };
+
+            var ex = Assert.Throws<PostprocessException>(() => ProfileValidator.Validate(bundle, R4Directory));
+            Assert.Equal(FhirConverterErrorCode.InvalidByProfileError, ex.FhirConverterErrorCode);
+            Assert.Contains("bdl-15", ex.Message);
+            Assert.Contains("Bundle.entry.fullUrl", ex.Message);
         }
 
         private static FhirModel.Schedule CreateNonCompliantSchedule()
@@ -278,7 +298,9 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Validators
         private static FhirModel.Patient CreatePatientWithProfile()
         {
             var fhirJsonParser = new FhirJsonParser();
-            return fhirJsonParser.Parse<FhirModel.Patient>(ExampleJson.Value);
+            var patient = fhirJsonParser.Parse<FhirModel.Patient>(ExampleJson.Value);
+            patient.Meta = new FhirModel.Meta { Profile = new[] { "http://hl7.org/fhir/StructureDefinition/Patient" } };
+            return patient;
         }
     }
 }

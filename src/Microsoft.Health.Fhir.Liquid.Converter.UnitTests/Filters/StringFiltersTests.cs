@@ -79,9 +79,13 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.FilterTests
         [Fact]
         public void GzipTest()
         {
-            // Gzip function is operation system related.
-            Assert.True(string.Equals("H4sIAAAAAAAACivNS87PLShKLS5OTQEA3a5CsQwAAAA=", Filters.Gzip("uncompressed"))
-                || string.Equals("H4sIAAAAAAAAEyvNS87PLShKLS5OTQEA3a5CsQwAAAA=", Filters.Gzip("uncompressed")));
+            // Compare the entire stream, including the OS byte in the gzip header.
+            var expected = OperatingSystem.IsWindows()
+                ? "H4sIAAAAAAAACivNS87PLShKLS5OTQEA3a5CsQwAAAA="
+                : OperatingSystem.IsMacOS()
+                    ? "H4sIAAAAAAAAEyvNS87PLShKLS5OTQEA3a5CsQwAAAA="
+                    : "H4sIAAAAAAAAAyvNS87PLShKLS5OTQEA3a5CsQwAAAA=";
+            Assert.Equal(expected, Filters.Gzip("uncompressed"));
             Assert.Equal("uncompressed", Filters.GunzipBase64String(Filters.Gzip("uncompressed")));
             Assert.Equal(string.Empty, Filters.Gzip(string.Empty));
 

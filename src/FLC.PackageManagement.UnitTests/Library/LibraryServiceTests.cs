@@ -13,7 +13,7 @@ public class LibraryServiceTests : IDisposable
 {
     private readonly ILibraryService _libraryService;
     private readonly string _basePath;
-    private readonly string _testDataFolder = "SampleData";
+    private const string UnpackedSamples = "sampledata";
 
     public LibraryServiceTests()
     {
@@ -26,16 +26,16 @@ public class LibraryServiceTests : IDisposable
     {
         // Arrange
         var libraryJsonData = File.ReadAllText(
-            Path.Combine(Directory.GetCurrentDirectory(), $"{_testDataFolder}/Library-FLCLiquidTemplates.json"));
+            Path.Combine(Directory.GetCurrentDirectory(), "SampleData", "Library-FLCLiquidTemplates.json"));
 
         // Act
         var basePath = await _libraryService.Unpack(_basePath, libraryJsonData);
 
         // Assert
         Assert.True(Directory.Exists(basePath));
-        Assert.True(Directory.Exists(Path.Combine(basePath, _testDataFolder)));
-        Assert.True(Directory.Exists(Path.Combine(basePath, _testDataFolder, "examples")));
-        Assert.True(File.Exists(Path.Combine(basePath, _testDataFolder, "examples", "patient-primarvard-gunnar-karl.json")));
+        Assert.True(Directory.Exists(Path.Combine(basePath, UnpackedSamples)));
+        Assert.True(Directory.Exists(Path.Combine(basePath, UnpackedSamples, "examples")));
+        Assert.True(File.Exists(Path.Combine(basePath, UnpackedSamples, "examples", "patient-primarvard-gunnar-karl.json")));
         Assert.True(Directory.Exists(Path.Combine(basePath, "templates")));
         Assert.True(Directory.Exists(Path.Combine(basePath, "templates", "resources")));
         Assert.True(File.Exists(Path.Combine(basePath, "templates", "resources", "_patient.liquid")));

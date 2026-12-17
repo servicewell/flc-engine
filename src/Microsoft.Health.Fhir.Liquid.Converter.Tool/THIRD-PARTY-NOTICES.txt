@@ -17,6 +17,7 @@ Texts T002
 
 [NuGet] DotLiquid 2.2.580
 Apache-2.0 (selected under the upstream dual-license offer)
+Copyright Formosatek Ltd and contributors 2011
 NuGet DotLiquid/2.2.580
 Included DotLiquid.dll
 Texts T003

@@ -28,6 +28,7 @@ These package IDs and versions describe dependencies installed by NuGet. Their b
 
 Antlr4.Runtime.Standard/4.8.0  BSD-3-Clause
 DotLiquid/2.2.580  Apache-2.0 (selected under the upstream dual-license offer)
+    Copyright Formosatek Ltd and contributors 2011
 Ensure.That/10.1.0  MIT
 Firely.Fhir.Packages/3.0.2  BSD-3-Clause
 Firely.Fhir.Validation.R4/3.1.0  BSD-3-Clause

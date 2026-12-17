@@ -12,6 +12,8 @@ dotnet publish "src/$tool" --no-restore -c Release -o bin/publish -p:UseAppHost=
 foreach ($file in 'LICENSE','NOTICE','LICENSE-MICROSOFT.txt','THIRD-PARTY-NOTICES.txt') {
     if (!(Test-Path -LiteralPath "bin/publish/$file" -PathType Leaf)) { throw "Missing CLI attribution $file" }
 }
+$dotLiquidCredit = 'Copyright Formosatek Ltd and contributors 2011'
+if (!(Get-Content -Raw bin/publish/THIRD-PARTY-NOTICES.txt).Contains($dotLiquidCredit)) { throw 'Missing CLI DotLiquid credit' }
 ./build/Test-StandardCli.ps1 -PublishDirectory bin/publish
 dotnet pack "src/$tool" --no-restore -c Release -o $packages "-p:Version=$version"
 dotnet pack "src/$lib" --no-restore -c Release -o $packages "-p:Version=$version"
@@ -21,6 +23,10 @@ try {
     foreach ($path in "lib/net8.0/$lib.dll","lib/net10.0/$lib.dll",'NOTICE','README.md','LICENSE','LICENSE-MICROSOFT.txt','THIRD-PARTY-NOTICES.txt') {
         if (!$zip.GetEntry($path)) { throw "Missing $path" }
     }
+    $reader = [IO.StreamReader]::new($zip.GetEntry('THIRD-PARTY-NOTICES.txt').Open())
+    try {
+        if (!$reader.ReadToEnd().Contains($dotLiquidCredit)) { throw 'Missing library DotLiquid credit' }
+    } finally { $reader.Dispose() }
     if ($zip.Entries.FullName -match '\.dll$' | Where-Object { $_ -notin "lib/net8.0/$lib.dll","lib/net10.0/$lib.dll" }) { throw 'Extra library assembly' }
 } finally { $zip.Dispose() }
 ./build/Test-Consumer.ps1 -Feed $packages -Version $version

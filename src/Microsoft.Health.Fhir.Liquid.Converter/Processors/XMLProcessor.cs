@@ -12,7 +12,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Health.Fhir.Liquid.Converter.Models;
 using Microsoft.Health.Fhir.Liquid.Converter.Models.Json;
 using Microsoft.Health.Fhir.Liquid.Converter.Parsers;
-using Microsoft.Health.MeasurementUtility;
 using NJsonSchema;
 
 namespace Microsoft.Health.Fhir.Liquid.Converter.Processors
@@ -31,8 +30,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.Processors
         {
             object xmlData;
 
-            using (ITimed inputDeserializationTime = Performance.TrackDuration(
-                duration => LogTelemetry(FhirConverterMetrics.InputDeserializationDuration, duration)))
+            using (new DurationScope(this, FhirConverterMetrics.InputDeserializationDuration))
             {
                 xmlData = _parser.Parse(data);
             }

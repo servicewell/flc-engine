@@ -1,14 +1,15 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
     <TargetFramework>$(LatestFramework)</TargetFramework>
     <IsPackable>true</IsPackable>
     <NuspecFile>Servicewell.Fhir.Liquid.Converter.Tool.nuspec</NuspecFile>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="..\..\LICENSE" Link="LICENSE">
+    <None Include="..\..\LICENSE;..\..\LICENSE-MICROSOFT.txt;..\..\NOTICE" Link="%(Filename)%(Extension)">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Include="..\..\bin\notice\OSPO\*.txt">

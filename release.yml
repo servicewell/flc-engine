@@ -20,10 +20,15 @@ variables:
 stages:
 - stage: Build
   pool:
-      vmImage: 'windows-2019'
+      vmImage: 'windows-latest'
   jobs:
   - job: Build
     steps:
+    - task: UseDotNet@2
+      displayName: 'Use .NET 10 SDK'
+      inputs:
+        packageType: sdk
+        version: '10.0.x'
     - script: echo $(version)
 
     - task: DotNetCoreCLI@2
@@ -181,10 +186,15 @@ stages:
   jobs:
   - job: Windows_Functional_Test
     pool:
-        vmImage: 'windows-2019'
+        vmImage: 'windows-latest'
     continueOnError: false
     steps:
     - checkout: none #skip checking out the default repository resource
+    - task: UseDotNet@2
+      displayName: 'Use .NET 10 SDK'
+      inputs:
+        packageType: sdk
+        version: '10.0.x'
     - task: DownloadBuildArtifacts@0
       displayName: 'Download Artifacts'
       inputs:
@@ -211,6 +221,11 @@ stages:
     continueOnError: false
     steps:
     - checkout: none #skip checking out the default repository resource
+    - task: UseDotNet@2
+      displayName: 'Use .NET 10 SDK'
+      inputs:
+        packageType: sdk
+        version: '10.0.x'
     - task: DownloadBuildArtifacts@0
       displayName: 'Download Artifacts'
       inputs:

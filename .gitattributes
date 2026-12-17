@@ -8,3 +8,6 @@
 
 ## Ensure eol not changed only for unit tests. 
 src/Microsoft.Health.Fhir.TemplateManagement.UnitTests/TestData/MockUserFolder/*.* binary
+/LICENSE -text
+/NOTICE text eol=lf
+**/THIRD-PARTY-NOTICES.txt text eol=lf

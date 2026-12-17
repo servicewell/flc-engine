@@ -11,3 +11,4 @@ src/Microsoft.Health.Fhir.TemplateManagement.UnitTests/TestData/MockUserFolder/*
 /LICENSE -text
 /NOTICE text eol=lf
 **/THIRD-PARTY-NOTICES.txt text eol=lf
+/.github/release/reference-baseline.json text eol=lf

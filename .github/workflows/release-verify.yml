@@ -1,0 +1,69 @@
+name: Engine and CLI release verification
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        gate: [Engine, CLI, FHIR, Reference]
+    name: Release ${{ matrix.gate }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.405
+      - name: Use an isolated package cache
+        run: '"NUGET_PACKAGES=$env:RUNNER_TEMP/flc-packages" >> $env:GITHUB_ENV'
+      - name: Run existing product checks
+        if: matrix.gate != 'Reference'
+        run: ./build/Test-Gate.ps1 -Gate ${{ matrix.gate }}
+      - name: Inspect both distributions on the publishing platform
+        if: matrix.gate == 'CLI' && matrix.os == 'ubuntu-latest'
+        run: |
+          $engine = 'bin/feed/Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg'
+          $cli = 'bin/feed/Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg'
+          ./.github/release/Test-Archive.ps1 -Product engine -Archive $engine
+          ./.github/release/Test-Archive.ps1 -Product cli -Archive $cli
+          ./.github/release/Test-Components.ps1 -Product engine -Archive $engine
+          ./.github/release/Test-Components.ps1 -Product cli -Archive $cli
+          node --test .github/release/gate.test.mjs
+      - name: Run every reference case and compare the unmodified results
+        if: matrix.gate == 'Reference'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $project = 'src/Microsoft.Health.Fhir.Liquid.Converter.FunctionalTests'
+          $dir = "$env:RUNNER_TEMP/reference"
+          dotnet restore $project --configfile nuget.config
+          dotnet build $project --no-restore -c Release
+          # Only the test process may return 1, and only with the exact reviewed TRX.
+          $PSNativeCommandUseErrorActionPreference = $false
+          dotnet test $project --no-build -c Release --logger 'console;verbosity=minimal' --logger 'trx;LogFileName=reference.trx' --results-directory $dir -- RunConfiguration.TreatNoTestsAsError=true
+          $result = $LASTEXITCODE
+          $PSNativeCommandUseErrorActionPreference = $true
+          ./.github/release/Test-Reference.ps1 -Trx "$dir/reference.trx" -ExitCode $result
+          ./.github/release/Test-ReferenceGuard.ps1 -Trx "$dir/reference.trx"
+          exit 0
+      - name: Preserve raw failures even on baseline mismatch
+        if: always() && matrix.gate == 'Reference'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reference-${{ matrix.os }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reference/reference.trx
+          if-no-files-found: error
+          retention-days: 14

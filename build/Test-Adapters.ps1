@@ -3,6 +3,7 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $previousServer = $env:TestContainerRegistryServer
+$previousCache = $env:ORAS_CACHE
 if (!$IsWindows -or $previousServer -or $env:TestContainerRegistryPassword) { throw 'Use an isolated Windows test host without registry credentials' }
 $dir = [IO.Directory]::CreateTempSubdirectory('flc-oci-').FullName
 $exe = Join-Path $dir 'zot.exe'
@@ -23,9 +24,12 @@ try {
     }
     if ($process.HasExited -or $response.StatusCode -ne 200) { throw 'Test registry unavailable' }
     $env:TestContainerRegistryServer = 'localhost:5000'
+    # Isolate this run. Within each assembly the shared ORAS collection serializes cache writers.
+    $env:ORAS_CACHE = Join-Path $dir 'cache'
     ./build/Test-Gate.ps1 Adapters
 } finally {
     $env:TestContainerRegistryServer = $previousServer
+    $env:ORAS_CACHE = $previousCache
     if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() }
     Write-Output "Registry scratch directory: $dir"
 }

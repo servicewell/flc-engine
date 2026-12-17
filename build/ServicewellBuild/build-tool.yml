@@ -59,7 +59,7 @@ steps:
       --configuration $(buildConfiguration)
       --output $(outputDir)
       --no-build
-      -p:NuspecProperties="version=$(packageVersion)"
+      -p:PackageVersion="$(packageVersion)"
 
 - task: PublishBuildArtifacts@1
   inputs:

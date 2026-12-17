@@ -18,14 +18,12 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
     public class XmlProcessorTests
     {
         private static readonly string _xmlTestData;
-        private static readonly string _jsonExpectData;
 
         static XmlProcessorTests()
         {
             try
             {
-                _xmlTestData = File.ReadAllText(Path.Join(TestConstants.SampleDataDirectory, "Xml", "ExamplePatient.xml"));
-                _jsonExpectData = File.ReadAllText(Path.Join(TestConstants.ExpectedDirectory, "ExamplePatient.json"));
+                _xmlTestData = File.ReadAllText(Path.Join(TestConstants.SampleDataDirectory, "XML", "ExamplePatient.xml"));
             }
             catch (Exception ex)
             {
@@ -64,7 +62,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.Processors
 
             var result = processor.Convert(_xmlTestData, templateName, templateProvider);
 
-            Assert.True(JToken.DeepEquals(JObject.Parse(_jsonExpectData), JToken.Parse(result)));
+            Assert.True(JToken.DeepEquals(TestConstants.ExpectedUnprofiledPatient(), JToken.Parse(result)));
         }
 
         [Theory]

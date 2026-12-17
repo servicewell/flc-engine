@@ -167,7 +167,7 @@ stages:
           --configuration $(buildConfiguration)
           --output $(Build.BinariesDirectory)/nupkgs
           --no-build
-          -p:NuspecProperties="version=$(version)"
+          -p:PackageVersion="$(version)"
     
     - task: PublishBuildArtifacts@1
       displayName: 'publish nuget artifacts'

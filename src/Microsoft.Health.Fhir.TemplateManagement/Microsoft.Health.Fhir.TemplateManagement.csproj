@@ -64,18 +64,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="oras.exe">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Update="oras-OSX">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
-  <ItemGroup>
+    <!-- Generated tools must participate in copy discovery even on the first clean build. -->
+    <None Remove="oras.exe;oras-osx" />
+    <None Include="oras.exe;oras-osx" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(BinFolder)$(OrasOSXTarGzFile)">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
@@ -91,14 +82,14 @@
     <Exec Command="tar -zcvf $(BinFolder)FhirToHl7v2DefaultTemplates.tar.gz -C $(DataFolder)Templates/FhirToHl7v2 ." />
   </Target>
 
-  <Target Name="DownloadWinOrasFile" BeforeTargets="Build">
+  <Target Name="DownloadWinOrasFile" BeforeTargets="PrepareForBuild">
     <DownloadFile SourceUrl="$(OrasWinUrl)" DestinationFolder="$(BinFolder)" DestinationFileName="$(OrasWinTarGzFile)">
       <Output TaskParameter="DownloadedFile" ItemName="Content" />
     </DownloadFile>
     <Exec Command="tar -xvf $(BinFolder)$(OrasWinTarGzFile) -C $(BinFolder) &amp;&amp; $(CopyExecutable) $(BinFolder)oras.exe ." />
   </Target>
 
-  <Target Name="DownloadOSXOrasFile" BeforeTargets="Build">
+  <Target Name="DownloadOSXOrasFile" BeforeTargets="PrepareForBuild">
     <DownloadFile SourceUrl="$(OrasOSXUrl)" DestinationFolder="$(BinFolder)" DestinationFileName="$(OrasOSXTarGzFile)">
       <Output TaskParameter="DownloadedFile" ItemName="Content" />
     </DownloadFile>

@@ -30,6 +30,7 @@ using Xunit;
 
 namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
 {
+    [Collection("Shared ORAS cache")]
     public class TemplateCollectionFunctionalTests : IAsyncLifetime
     {
         private readonly string token;

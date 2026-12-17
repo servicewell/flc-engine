@@ -15,6 +15,7 @@ using Xunit;
 
 namespace Microsoft.Health.Fhir.TemplateManagement.FunctionalTests
 {
+    [Collection("Shared ORAS cache")]
     public class OciArtifactFunctionalTests : IAsyncLifetime
     {
         private static readonly string _testTarGzPath = Path.Join("TestData", "TarGzFiles");

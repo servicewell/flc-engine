@@ -15,6 +15,7 @@ using Xunit;
 
 namespace Microsoft.Health.Fhir.TemplateManagement.UnitTests
 {
+    [Collection("Shared ORAS cache")]
     public class OciFileManagerTests : IAsyncLifetime
     {
         private readonly string _containerRegistryServer;

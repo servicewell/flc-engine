@@ -90,4 +90,18 @@ foreach ($case in $failed) {
     $null = $expected.Remove($name)
 }
 if ($expected.Count) { throw 'Missing reviewed failures' }
+
+# xUnit's TRX testId includes the full theory arguments, even past the display-name cutoff.
+# Bind each ID to its name and outcome. Pin the pre-change #30 reports independently
+# of the original baseline file. Windows path separators affect argument serialization.
+$identitySha256 = @{
+    unix    = 'e55662e89de5b455e67d2ac5c5af977e8d1389bf4719ea9b0aafa9a2575961fc'
+    windows = '475debcf7f9f5d621bc49686be8b55b170f4ccbb36734bb3ada5ca4801ca0a22'
+}
+[string[]] $rows = foreach ($case in $cases) { "$($case.testId) $($case.outcome) $($case.testName)" }
+[Array]::Sort($rows, [StringComparer]::Ordinal)
+$bytes = [Text.Encoding]::UTF8.GetBytes($rows -join "`n")
+$identity = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+if ($identity -cne $identitySha256.$platform) { throw "Changed reference case identity $identity" }
+Write-Output "Verified $($rows.Count) reference case identities ($platform) $identity"
 Write-Warning '60 inherited failures remain. Only the exact reference comparison passed.'

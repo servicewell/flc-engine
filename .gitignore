@@ -366,5 +366,9 @@ MigrationBackup/
 FodyWeavers.xsd
 
 # github workflow and azure pipeline repos
-.github/
+.github/*
+!/.github/release/
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/publish.yml
 .azure-pipelines/

@@ -1,6 +1,10 @@
 # FLC CLI
 
-An open source tool by Service Well AB for converting healthcare data to HL7 FHIR using Liquid templates, with extended support for terminology translation and FHIR Implementation Guides integration.      
+**FLC — Open Source Data Transformation Engine**
+
+*Develop with AI. Execute anywhere.*
+
+An Open Source initiative by Service Well.
 
 This tool is a Servicewell-maintained fork of [Microsoft's FHIR Converter](https://github.com/microsoft/FHIR-Converter).
 

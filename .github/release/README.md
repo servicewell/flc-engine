@@ -1,6 +1,6 @@
 # Engine and CLI release checklist
 
-**Publication is on hold for both products.** Preserve [the distribution hold in PR #28](https://github.com/servicewell/flc-engine/pull/28). Confirm inbound rights and attribution for #7, #9, #10 and manual import #16.
+**Publication is on hold for both products.** The [redistribution decision](https://github.com/servicewell/flc-engine/issues/27#issuecomment-7914103099) covers unchanged licensed sources. Verify the new inventories, attribution, revision and checksums. Previous package approvals cannot authorize renamed artifacts.
 
 **Proposed policy pending explicit approval.** [Full verification](../workflows/verify.yml) remains unchanged, including Windows Adapters and three red Reference jobs. Keep all existing required checks and investigate mapping failures separately. [Release verification](../workflows/release-verify.yml) runs Engine, CLI (including both package builds and consumer tests), FHIR and the complete unfiltered Reference project on Linux, Windows and macOS. Publication requires all 12 successful jobs in the latest manual release run on the exact protected tip. A PR run, packaging alone or a green full workflow cannot authorize it.
 
@@ -18,7 +18,7 @@ Both archive checks enforce exact file inventories and inspect assembly resource
 
 ## Administrator settings
 
-1. Preserve existing rules and review changes to the workflow and release tooling. Keep the Trusted Publishing policy bound to `servicewell/flc-engine`, `publish.yml` and `nuget-production`. Confirm the [NuGet.org policy](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) for owner `servicewell` and the exact package IDs `Servicewell.Fhir.Liquid.Converter` and `Servicewell.Fhir.Liquid.Converter.Tool`. Check that the first intended version is permitted.
+1. Preserve existing rules and review changes to the workflow and release tooling. Keep the Trusted Publishing policy bound to `servicewell/flc-engine`, `publish.yml` and `nuget-production`. Confirm the [NuGet.org policy](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) for owner `servicewell` and the exact package IDs `Servicewell.FLC.Engine` and `Servicewell.FLC.Cli`. Confirm that the policy permits creation of both new IDs. Keep this policy scoped to these two products.
 2. In **Settings → Environments → nuget-production**, require independent human reviewers, enable **Prevent self-review** and disable administrator bypass. Select only the exact protected branch `public/main` with one branch rule and no tags. The workflow checks these settings before staging and again after approval.
 3. In **Settings → Secrets and variables → Actions → Variables**, use repository variables only. Leave `FLC_RELEASE` unset until the rights holder and release authority have approved distribution, including access to the staged Actions artifact. Set `NUGET_USER` to the NuGet profile name of the policy creator who represents `servicewell`. Confirm current membership and use the profile name instead of an email address. No environment variables or publishing secrets need manual configuration. GitHub supplies the job token and OIDC runtime values.
 
@@ -33,7 +33,7 @@ Set `FLC_RELEASE` to **one** JSON object for the selected target. Replace every 
 ```json
 {
   "owner": "servicewell",
-  "file": "Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg",
+  "file": "Servicewell.FLC.Engine.1.0.0.nupkg",
   "sha": "<approved 40-character commit SHA>",
   "rights": "<rights record ID>",
   "release": "<release record ID>",
@@ -51,7 +51,7 @@ Set `FLC_RELEASE` to **one** JSON object for the selected target. Replace every 
 ```json
 {
   "owner": "servicewell",
-  "file": "Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg",
+  "file": "Servicewell.FLC.Cli.1.0.0.nupkg",
   "sha": "<approved 40-character commit SHA>",
   "rights": "<rights record ID>",
   "release": "<release record ID>",

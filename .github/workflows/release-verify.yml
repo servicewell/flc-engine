@@ -36,8 +36,8 @@ jobs:
       - name: Inspect both distributions on the publishing platform
         if: matrix.gate == 'CLI' && matrix.os == 'ubuntu-latest'
         run: |
-          $engine = 'bin/feed/Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg'
-          $cli = 'bin/feed/Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg'
+          $engine = 'bin/feed/Servicewell.FLC.Engine.1.0.0.nupkg'
+          $cli = 'bin/feed/Servicewell.FLC.Cli.1.0.0.nupkg'
           ./.github/release/Test-Archive.ps1 -Product engine -Archive $engine
           ./.github/release/Test-Archive.ps1 -Product cli -Archive $cli
           ./.github/release/Test-Components.ps1 -Product engine -Archive $engine

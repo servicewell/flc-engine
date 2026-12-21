@@ -1,6 +1,6 @@
 NOTICE
 Readme.md
-Servicewell.Fhir.Liquid.Converter.Tool.nuspec
+Servicewell.FLC.Cli.nuspec
 [Content_Types].xml
 _rels/.rels
 package/services/metadata/core-properties/nuget.psmdcp

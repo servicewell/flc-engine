@@ -10,7 +10,7 @@ const sha = 'a'.repeat(40)
 const hash = 'b'.repeat(64)
 const branch = 'public/main'
 const name = 'nuget-production'
-const file = 'Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg'
+const file = 'Servicewell.FLC.Engine.1.0.0.nupkg'
 
 function fixture() {
   const env = {
@@ -62,7 +62,7 @@ test('CLI needs its own record and embedded Engine, independent of NuGet availab
   const f = fixture()
   f.env.TARGET = 'cli'
   await assert.rejects(f.run('stage'))
-  f.record.file = 'Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg'
+  f.record.file = 'Servicewell.FLC.Cli.1.0.0.nupkg'
   await assert.rejects(f.run('stage'))
   f.record.components = { engineNet10: hash, cli: hash }
   assert.equal((await f.run('stage')).file, f.record.file)
@@ -71,6 +71,16 @@ test('CLI needs its own record and embedded Engine, independent of NuGet availab
   delete f.record.components.engineNet10
   await assert.rejects(f.run())
 })
+
+for (const [target, legacyId] of [['engine', 'Servicewell.Fhir.Liquid.Converter'], ['cli', 'Servicewell.Fhir.Liquid.Converter.Tool']]) {
+  test(target + ' rejects legacy package approvals before staging', async () => {
+    const f = fixture()
+    f.env.TARGET = target
+    f.record.file = legacyId + '.1.0.0.nupkg'
+    if (target === 'cli') f.record.components = { engineNet10: hash, cli: hash }
+    await assert.rejects(f.run('stage'), /Missing exact revision/)
+  })
+}
 
 for (const [reason, change] of Object.entries({
   'verification mode': f => { f.env.TARGET = 'verify' },

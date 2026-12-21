@@ -9,8 +9,8 @@ const repository = 'servicewell/flc-engine'
 const branch = 'public/main'
 const environment = 'nuget-production'
 export const products = new Map([
-  ['engine', 'Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg'],
-  ['cli', 'Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg']
+  ['engine', 'Servicewell.FLC.Engine.1.0.0.nupkg'],
+  ['cli', 'Servicewell.FLC.Cli.1.0.0.nupkg']
 ])
 const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 const reference = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._/-]{2,99}$/.test(value)

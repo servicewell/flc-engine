@@ -8,6 +8,8 @@ An Open Source initiative by Service Well.
 
 FLC Engine is a .NET library for transforming data with Liquid templates. Use it directly in an application or run a transformation with the command-line tool. Supported inputs include JSON, XML, HL7v2, C-CDA and FHIR.
 
+The 1.0.0 candidates are `Servicewell.FLC.Engine` for .NET 8 and 10 and `Servicewell.FLC.Cli` for the .NET 10 command `flc`. See [runtime verification](docs/runtime-verification.md) to build and install them locally.
+
 The standard CLI converts local files. See [CLI migration and compatibility](docs/CLI-migration.md) for registry command replacements, package ownership and a distribution check.
 
 The [release checks](docs/runtime-verification.md) separate runtime correctness from mapping quality. The reference templates have known R4 violations and have no clinical validation claim. Review mappings and validate each result before use.

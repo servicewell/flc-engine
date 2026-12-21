@@ -17,8 +17,8 @@ if (!(Get-Content -Raw bin/publish/THIRD-PARTY-NOTICES.txt).Contains($dotLiquidC
 ./build/Test-StandardCli.ps1 -PublishDirectory bin/publish
 dotnet pack "src/$tool" --no-restore -c Release -o $packages "-p:Version=$version"
 dotnet pack "src/$lib" --no-restore -c Release -o $packages "-p:Version=$version"
-./build/Test-RuntimePackage.ps1 -Archive "$packages/Servicewell.Fhir.Liquid.Converter.Tool.$version.nupkg" -Assets "src/$tool/obj/project.assets.json" -Prefix 'tools/net10.0/any/' -Name $tool -Published bin/publish
-$zip = [IO.Compression.ZipFile]::OpenRead("$packages/Servicewell.Fhir.Liquid.Converter.$version.nupkg")
+./build/Test-RuntimePackage.ps1 -Archive "$packages/Servicewell.FLC.Cli.$version.nupkg" -Assets "src/$tool/obj/project.assets.json" -Prefix 'tools/net10.0/any/' -Name $tool -Published bin/publish
+$zip = [IO.Compression.ZipFile]::OpenRead("$packages/Servicewell.FLC.Engine.$version.nupkg")
 try {
     foreach ($path in "lib/net8.0/$lib.dll","lib/net10.0/$lib.dll",'NOTICE','README.md','LICENSE','LICENSE-MICROSOFT.txt','THIRD-PARTY-NOTICES.txt') {
         if (!$zip.GetEntry($path)) { throw "Missing $path" }

@@ -1,0 +1,136 @@
+{
+  "purpose": "FLC 1.0.0 language reference for developers and coding assistants. Name discovery alone does not establish behavior. This index grants no permission to contact external services.",
+  "as_of": "2026-12-22",
+  "reference": "Liquid-Language-Reference.md",
+  "engine": {
+    "package": "Servicewell.FLC.Engine",
+    "version": "1.0.0",
+    "revision": "9277dd873db891f520b647ab6191ab5a44d065e7",
+    "language_runtime": "DotLiquid 2.2.580",
+    "exercised_host": "Servicewell.FLC.Cli 1.0.0 on Windows, .NET 10",
+    "binary_sha256": "710DA8A3D87C6D68933AB1B6D578CC439063EF135BF472509A0D0BC070EA4F18"
+  },
+  "sources": {
+    "standard": "https://shopify.github.io/liquid/",
+    "control": "https://shopify.github.io/liquid/tags/control-flow/",
+    "iteration": "https://shopify.github.io/liquid/tags/iteration/",
+    "filter": "https://shopify.github.io/liquid/filters/upcase/",
+    "flcGuide": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/docs/Filters-and-Tags.md",
+    "flcFilter": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/FhirTerminologyServiceFilters.cs",
+    "processor": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter/Processors/BaseProcessor.cs",
+    "tag": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter/Utilities/TemplateUtility.cs",
+    "validate": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter/DotLiquids/Validate.cs",
+    "mapping": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/GeneralFilters.cs",
+    "xml": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter.UnitTests/Processors/XmlProcessorTests.cs",
+    "liquidDoc": "https://shopify.github.io/liquid/tags/variable/",
+    "getDocs": "https://shopify.github.io/liquid/filters/downcase/",
+    "msFilters": "https://github.com/microsoft/FHIR-Converter/blob/066edf0818c490e2737bc68466a1e2af5b796c0f/docs/Filters-and-Tags.md"
+  },
+  "standard_liquid": {
+    "exercised_tags": [
+      "assign",
+      "if",
+      "for",
+      "capture",
+      "include"
+    ],
+    "exercised_filters": [
+      "upcase",
+      "downcase",
+      "slice",
+      "default"
+    ],
+    "notes": [
+      "Use a synthetic fixture for other dialect features.",
+      "FLC resolves include paths through its template provider.",
+      "Default was checked with an absent value. Preserve false explicitly."
+    ]
+  },
+  "inherited_microsoft": {
+    "source_revision": "066edf0818c490e2737bc68466a1e2af5b796c0f",
+    "exercised_tags": {
+      "evaluate": "Assign trimmed snippet output to a variable.",
+      "mergeDiff": "Apply a JSON difference to the input.",
+      "validate": "Validate a JSON block against a local schema. This is separate from R4 profile validation."
+    },
+    "exercised_filters": [
+      "to_json_string",
+      "evaluate",
+      "get_property",
+      "generate_uuid",
+      "base64_encode",
+      "base64_decode"
+    ],
+    "cautions": [
+      "is_nan passed 42 through unchanged. Do not rely on it.",
+      "is_na_n reflected the numeric parsing result. Avoid for validation.",
+      "get_property may return the input code when no mapping resolves.",
+      "The evaluate filter reads JSON text. The evaluate tag renders a snippet."
+    ]
+  },
+  "service_well": {
+    "filter": "fhir_terminology_client",
+    "verified": "Fixed relative GET to a temporary synthetic FHIR stub.",
+    "failed": "Additional string arguments for positional substitution failed before HTTP.",
+    "unverified": "Live terminology servers including Ontoserver, authentication, operation support, provisioning and caching.",
+    "requires": "Reviewed network policy, trusted base URL and synthetic values. Do not execute automatically."
+  },
+  "mcp": {
+    "package": "Servicewell.FLC.Mcp",
+    "version": "0.2.0",
+    "discovery_method": "flc_functions",
+    "scope": "Name discovery only. No arbitrary template execution or terminology requests through the default tools.",
+    "check_first": "flc_capabilities",
+    "blocked_filter": "fhir_terminology_client",
+    "discovered_filter_names": [
+      "abs",
+      "add_hyphens_date",
+      "add_seconds",
+      "base64_decode",
+      "base64_encode",
+      "batch_render",
+      "batch_render_parallel",
+      "char_at",
+      "concat",
+      "contains",
+      "divide",
+      "escape_special_chars",
+      "evaluate",
+      "format_as_date_time",
+      "format_as_hl7v2_date_time",
+      "generate_id_input",
+      "generate_uuid",
+      "get_ccda_section_lists",
+      "get_first_ccda_sections",
+      "get_first_ccda_sections_by_template_id",
+      "get_first_segments",
+      "get_object",
+      "get_parent_segment",
+      "get_property",
+      "get_related_segment_list",
+      "get_segment_lists",
+      "gunzip_base64_string",
+      "gzip",
+      "has_segments",
+      "is_na_n",
+      "match",
+      "now",
+      "pow",
+      "random",
+      "sha1_hash",
+      "sign",
+      "split_data_by_segments",
+      "to_array",
+      "to_double",
+      "to_json_string",
+      "truncate_number",
+      "unescape_special_chars"
+    ]
+  },
+  "guidance": [
+    "Use the project metadata and a synthetic input.",
+    "Prefer tested examples and pinned source over unverified upstream syntax.",
+    "Compare JSON types and escaping. Check profile diagnostics separately.",
+    "Never include real data, credentials or sensitive logs in assistant prompts."
+  ]
+}

@@ -42,7 +42,7 @@ Supply the profiles named in `meta.profile` and their dependencies in the local 
 
 [Historical reference mappings](https://github.com/servicewell/flc-engine/tree/9277dd873db891f520b647ab6191ab5a44d065e7/data/Templates) have known R4 failures. The 1.0.0 reference baseline is 2,405 cases per platform, 2,345 passing and 60 documented failures. No new or changed failures are accepted. These mappings and optional registry adapters are excluded from the runtime packages. See [runtime verification and C-CDA compatibility](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/docs/runtime-verification.md).
 
-Report vulnerabilities privately using the [security policy](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/SECURITY.md). Contributions are welcome through the [Engine repository](https://github.com/servicewell/flc-engine).
+Report vulnerabilities privately using the [security policy](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/SECURITY.md). Use [GitHub Issues](https://github.com/servicewell/flc-engine/issues) for bugs and proposals. See the [contribution guide](https://github.com/servicewell/flc-engine/blob/public/main/CONTRIBUTING.md) for pull requests and testing. Use synthetic examples only.
 
 ## License
 

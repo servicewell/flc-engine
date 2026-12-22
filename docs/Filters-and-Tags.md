@@ -76,7 +76,7 @@ DateTime filters usage examples:
     {{ "20110103143428-0800" | format_as_date_time: 'preserve' }} -> 2011-01-03T14:34:28-08:00
     {{ "20110103143428-0800" | format_as_date_time: 'utc' }} -> 2011-01-03T22:34:28Z
 ```
->[Note] : `format_as_date_time` and `add_hyphens_date` are used to convert HL7v2 and C-CDA date and datetime format to FHIR. For other date or datetime's reformat, please refer to the standard filter [date](https://shopify.dev/api/liquid/filters/additional-filters#date).
+> Use `format_as_date_time` and `add_hyphens_date` for HL7v2 and C-CDA dates. For other formatting, check the [standard Liquid date filter](https://shopify.github.io/liquid/filters/date/) and verify the required format in DotLiquid.
 - now
 ```
     {{ "" | now  }} -> 2022-03-22T06:50:25.071Z // an example time

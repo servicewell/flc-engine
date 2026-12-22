@@ -2,9 +2,9 @@
 
 **FLC Engine 1.0.0** · DotLiquid 2.2.580 · [Machine-readable reference](liquid-reference.json)
 
-This is the shared reference for FLC Engine, FLC CLI, FLC for VS Code, FLC MCP and FLC Agent Skills. The corrected Engine code is pinned at `3bba53721d5cce173a9d8e954ed619ceea552e7e`. Check the host and available operations before using any example.
+This is the shared reference for FLC Engine, FLC CLI, FLC for VS Code, FLC MCP and FLC Agent Skills. The corrected Engine code is pinned at `39e1063af07a0a9efa3510d8830ec4d44988de0b`. Check the host and available operations before using any example.
 
-Build a template by combining standard Liquid with the filters registered by FLC. A recipe written for Shopify, LiquidJS or an IG Publisher narrative can behave differently here. Use the [pinned Engine implementation](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Processors/BaseProcessor.cs) and the examples below to check behavior.
+Build a template by combining standard Liquid with the filters registered by FLC. A recipe written for Shopify, LiquidJS or an IG Publisher narrative can behave differently here. Use the [pinned Engine implementation](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Processors/BaseProcessor.cs) and the examples below to check behavior.
 
 ## Standard Liquid
 
@@ -22,20 +22,20 @@ Read [Liquid basics](https://shopify.github.io/liquid/), [variables](https://sho
 
 ## Microsoft FHIR Converter extensions
 
-Use the [Microsoft reference at the inherited revision](https://github.com/microsoft/FHIR-Converter/blob/066edf0818c490e2737bc68466a1e2af5b796c0f/docs/Filters-and-Tags.md) for the original grammar and the [pinned FLC filter guide](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/docs/Filters-and-Tags.md) for project examples. Microsoft’s [current guide](https://github.com/microsoft/FHIR-Converter/blob/main/docs/Filters-and-Tags.md) can change independently. None of these guides is a complete compatibility list.
+Use the [Microsoft reference at the inherited revision](https://github.com/microsoft/FHIR-Converter/blob/066edf0818c490e2737bc68466a1e2af5b796c0f/docs/Filters-and-Tags.md) for the original grammar and the [FLC filter guide](Filters-and-Tags.md) for project examples. Microsoft’s [current guide](https://github.com/microsoft/FHIR-Converter/blob/main/docs/Filters-and-Tags.md) can change independently. None of these guides is a complete compatibility list.
 
 | Purpose | Examples | Engine 1.0.0 evidence |
 | --- | --- | --- |
 | Write JSON | `{{ msg.family \| to_json_string }}` | Rendered with embedded quotation marks. The filter supplies the quotes. A null value emits no text, so guard the entire optional property. |
-| Read JSON text | `{{ msg.embedded \| evaluate: 'answer' }}` | Returned `42` from a JSON string containing an answer. `get_object` selects token text and requires a present path. See [GeneralFilters.cs](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/GeneralFilters.cs). |
+| Read JSON text | `{{ msg.embedded \| evaluate: 'answer' }}` | Returned `42` from a JSON string containing an answer. `get_object` selects token text and requires a present path. See [GeneralFilters.cs](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/GeneralFilters.cs). |
 | Load local codes | `{{ msg.code \| get_property: 'CodeSystem/demo', 'code' }}` | A synthetic `CodeSystem/CodeSystem.json` using the converter’s `Mapping` structure returned the exact match, then `__default__` for another code. A missing table returned the original code. Check unresolved codes explicitly. These files are lookup tables, distinct from FHIR resources. |
 | Encode text or derive an ID | `base64_encode`, `base64_decode`, `generate_uuid` | Tested a text round trip and ID generation. Define identity and privacy requirements separately. |
 | Process a specific source | `get_first_segments` for HL7v2, `get_first_ccda_sections` for C-CDA | Registered in the converter filter class. Format-specific examples and unit tests exist. Their behavior depends on the selected parser. |
 | Render a snippet into a variable | `{% evaluate exampleId using 'Snippet/Id' Data: msg %}` | A snippet containing `{{ Data.key \| downcase }}` returned `test` for `Test`. This tag takes a template name. The filter above takes JSON text. |
 | Merge JSON | `{% mergeDiff msg %}{"id":"changed"}{% endmergeDiff %}` | Updated an ID and preserved `active: false`. Keep the capital D. |
-| Check a JSON block | `{% validate "patient.schema.json" %}…{% endvalidate %}` | The [validate block](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/DotLiquids/Validate.cs) accepted a matching JSON object and rejected a missing required field. FHIR profile validation is a separate step. |
+| Check a JSON block | `{% validate "patient.schema.json" %}…{% endvalidate %}` | The [validate block](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/DotLiquids/Validate.cs) accepted a matching JSON object and rejected a missing required field. FHIR profile validation is a separate step. |
 
-The three converter tags are [registered together](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Utilities/TemplateUtility.cs). The inherited filter index alone does not establish support. Test each spelling in the target host.
+The three converter tags are [registered together](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Utilities/TemplateUtility.cs). The inherited filter index alone does not establish support. Test each spelling in the target host.
 
 ## Service Well additions
 
@@ -54,7 +54,9 @@ Use `{{ msg.amount | is_nan }}` to ask whether a value is **not a finite invaria
 
 ### Terminology requests
 
-FLC registers [Liquid bindings](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/LiquidBindings.cs) alongside the inherited filters. The [existing FHIR client](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/FhirTerminologyServiceFilters.cs) handles the GET and the response. A fixed request, one positional value and two positional values were verified with a temporary synthetic loopback server.
+Use [FHIR Terminology Services](FHIR-Terminology-Services.md) through a compatible server that supports the requested FHIR operation over GET. SNOMED CT is a terminology. Keep its system identifier separate from the service base.
+
+FLC registers [Liquid bindings](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/LiquidBindings.cs) alongside the inherited filters. The [existing FHIR client](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/FhirTerminologyServiceFilters.cs) handles the GET and the response. A fixed request, one positional value and two positional values were verified with a temporary synthetic loopback server.
 
 ```liquid
 {% assign term = approved_base | fhir_terminology_client: 'CodeSystem/demo' %}
@@ -65,9 +67,9 @@ FLC registers [Liquid bindings](https://github.com/servicewell/flc-engine/blob/3
 This illustrates the call shape. Assign `approved_base` in reviewed template configuration before use. FLC does not create that variable. **Only a trusted host may supply the approved base.** Never take an endpoint from an untrusted message. Prefer a fixed, reviewed configuration. A request can disclose data and involve credentials, logs, network policy and service availability. Use synthetic values and restrict network access. The offline example below needs no server.
 
 - Use a trusted relative request with a fixed base. The last example requests `CodeSystem/demo?code=42`. One supplied value requires `[p0]`. Two require both `[p0]` and `[p1]`. A placeholder may repeat. The Liquid binding accepts at most two values. Use nonempty URL-encoded components or numbers. For example, `'a%2Fb'` remains encoded. Raw separators, malformed escapes and unresolved positions fail before sending. The binding does not encode values for you.
-- Earlier releases could fail before sending any request for positional strings. Review possible outbound traffic when upgrading. Fixed requests and the public .NET overloads retain their existing handling. Network terminology remains blocked in FLC MCP. [Executable checks](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter.UnitTests/Filters/LiquidCompatibilityTests.cs) cover success and error paths.
-- Ontoserver is a possible FHIR endpoint. This check covered a local GET only. Live Ontoserver behavior, authentication, translation operations, provisioning, retries and caching require separate evidence.
-- The [XML processor tests](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter.UnitTests/Processors/XmlProcessorTests.cs) cover FLC’s `XmlLeafing` and `XmlAlwaysArray` input modes. These are parser choices in `metadata.json`, outside the Liquid tag language. The [CLI migration guide](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/docs/CLI-migration.md) covers the file-based host.
+- Earlier builds could fail before sending any request for positional strings. Review possible outbound traffic when upgrading. Fixed requests and the public .NET overloads retain their existing handling. Network terminology remains blocked in FLC MCP. [Executable checks](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter.UnitTests/Filters/LiquidCompatibilityTests.cs) cover success and error paths.
+- **Live FHIR Terminology Services interoperability testing** remains outstanding. The controlled GET checks do not certify a particular deployment or its terminology content.
+- The [XML processor tests](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter.UnitTests/Processors/XmlProcessorTests.cs) cover FLC’s `XmlLeafing` and `XmlAlwaysArray` input modes. These are parser choices in `metadata.json`, outside the Liquid tag language. The [CLI migration guide](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/docs/CLI-migration.md) covers the file-based host.
 
 ## Try a local transformation
 

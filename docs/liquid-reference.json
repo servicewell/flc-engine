@@ -5,7 +5,7 @@
   "engine": {
     "package": "Servicewell.FLC.Engine",
     "version": "1.0.0",
-    "revision": "3bba53721d5cce173a9d8e954ed619ceea552e7e",
+    "revision": "39e1063af07a0a9efa3510d8830ec4d44988de0b",
     "language_runtime": "DotLiquid 2.2.580",
     "exercised_host": "Servicewell.FLC.Cli 1.0.0 on Windows, .NET 10",
     "revision_scope": "Runtime source. Match the packaged binary to its separate build inventory."
@@ -15,14 +15,14 @@
     "control": "https://shopify.github.io/liquid/tags/control-flow/",
     "iteration": "https://shopify.github.io/liquid/tags/iteration/",
     "filter": "https://shopify.github.io/liquid/filters/upcase/",
-    "flcGuide": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/docs/Filters-and-Tags.md",
-    "liquidBindings": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/LiquidBindings.cs",
-    "flcFilter": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/FhirTerminologyServiceFilters.cs",
-    "processor": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Processors/BaseProcessor.cs",
-    "tag": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Utilities/TemplateUtility.cs",
-    "validate": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/DotLiquids/Validate.cs",
-    "mapping": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/GeneralFilters.cs",
-    "xml": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter.UnitTests/Processors/XmlProcessorTests.cs",
+    "flcGuide": "https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/docs/Filters-and-Tags.md",
+    "liquidBindings": "https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/LiquidBindings.cs",
+    "flcFilter": "https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/FhirTerminologyServiceFilters.cs",
+    "processor": "https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Processors/BaseProcessor.cs",
+    "tag": "https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Utilities/TemplateUtility.cs",
+    "validate": "https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/DotLiquids/Validate.cs",
+    "mapping": "https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/GeneralFilters.cs",
+    "xml": "https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter.UnitTests/Processors/XmlProcessorTests.cs",
     "liquidDoc": "https://shopify.github.io/liquid/tags/variable/",
     "getDocs": "https://shopify.github.io/liquid/filters/downcase/",
     "msFilters": "https://github.com/microsoft/FHIR-Converter/blob/066edf0818c490e2737bc68466a1e2af5b796c0f/docs/Filters-and-Tags.md"
@@ -69,7 +69,11 @@
     ]
   },
   "service_well": {
+    "capability": "FHIR Terminology Services",
+    "reference": "FHIR-Terminology-Services.md",
     "filter": "fhir_terminology_client",
+    "compatibility": "Use a trusted FHIR base with a compatible GET operation, response, authorization and terminology content version. No vendor-specific API is required.",
+    "terminology": "SNOMED CT is a terminology. Its system identifier is separate from the server base URL.",
     "verified": "Loopback GET, fixed or with one or two pre-encoded components. Repeated positions are supported.",
     "examples": [
       "approved_base | fhir_terminology_client: 'CodeSystem/demo'",
@@ -84,7 +88,8 @@
       "rule": "True unless finite under invariant NumberStyles.Float. Missing values are nonnumeric. No locale-specific grouping or comma decimals.",
       "migration": "Older builds could return the input unchanged. Keep is_na_n for legacy parser semantics."
     },
-    "unverified": "Live terminology servers including Ontoserver, authentication, operation support, provisioning and caching.",
+    "unverified": "Live FHIR Terminology Services interoperability testing",
+    "verification_scope": "Verify the deployment, operation, FHIR version, authentication, responses and content versions separately. Automatic provisioning and version-aware caching are outside 1.0.",
     "requires": "Reviewed network policy, trusted base URL and synthetic values. Do not execute automatically."
   },
   "mcp": {

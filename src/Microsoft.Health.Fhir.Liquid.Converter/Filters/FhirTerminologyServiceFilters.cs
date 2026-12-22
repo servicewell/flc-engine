@@ -10,7 +10,7 @@ using Newtonsoft.Json.Linq;
 namespace Microsoft.Health.Fhir.Liquid.Converter
 {
     /// <summary>
-    /// Filters for Fhir Terminology Services
+    /// Filters for FHIR Terminology Services
     /// </summary>
     public partial class FlcFilters
     {
@@ -28,8 +28,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter
 
         public static IDictionary<string, object> FhirTerminologyClient(string fhirServer, string fhirRequest)
         {
-            // https://onto.fhir.link/fhir
-            // https://r4.ontoserver.csiro.au/fhir
+            // The caller supplies the approved FHIR base and the supported relative GET request.
             var client = new Hl7.Fhir.Rest.FhirClient(fhirServer);
 
             var response = client.GetAsync(fhirRequest).GetAwaiter().GetResult();

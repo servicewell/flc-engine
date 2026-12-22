@@ -20,15 +20,54 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.UnitTests.FilterTests
         private static string Render(string expression, object value = null) => new Processor().Render(expression, value);
 
         [Theory]
-        [InlineData("42", "42", "true")]
-        [InlineData("'abc'", "abc", "false")]
-        [InlineData("true", "true", "false")]
-        [InlineData("false", "false", "false")]
-        public void HistoricalNumericSpellingPassesInputThrough(string input, string original, string parses)
+        [InlineData(0, "false")]
+        [InlineData(-42, "false")]
+        [InlineData(12.5, "false")]
+        [InlineData("-17", "false")]
+        [InlineData(" 12.5 ", "false")]
+        [InlineData("+2.5e3", "false")]
+        [InlineData("abc", "true")]
+        [InlineData(true, "true")]
+        [InlineData(false, "true")]
+        [InlineData("", "true")]
+        [InlineData(" \t ", "true")]
+        [InlineData(null, "true")]
+        [InlineData("NaN", "true")]
+        [InlineData(double.NaN, "true")]
+        [InlineData("Infinity", "true")]
+        [InlineData("-Infinity", "true")]
+        [InlineData(double.PositiveInfinity, "true")]
+        [InlineData(double.NegativeInfinity, "true")]
+        [InlineData("1e9999", "true")]
+        [InlineData("1,5", "true")]
+        [InlineData("1,000.50", "true")]
+        [InlineData("1 000,50", "true")]
+        public void IsNanTestsForFiniteInvariantNumbers(object input, string expected)
         {
-            Assert.Equal("is_na_n", Template.NamingConvention.GetMemberName(nameof(Filters.IsNaN)));
-            Assert.Equal(original, Render("{{ " + input + " | is_nan }}"));
-            Assert.Equal(parses, Render("{{ " + input + " | is_na_n }}"));
+            Assert.Equal(expected, Render("{{ value | is_nan }}", input));
+        }
+
+        [Theory]
+        [InlineData("sv-SE")]
+        [InlineData("en-US")]
+        public void NumericBindingsRemainDistinctAcrossCultures(string culture)
+        {
+            var previous = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+                Assert.Equal("false|false|true|true|true", Render(
+                    "{{ value | is_nan }}|{{ '1.5' | is_nan }}|{{ '1,5' | is_nan }}|{{ nil | is_nan }}|{{ absent | is_nan }}", 1.5m));
+                Assert.Equal("is_na_n", Template.NamingConvention.GetMemberName(nameof(Filters.IsNaN)));
+                Assert.Equal("true|false|true|true", Render(
+                    "{{ 42 | is_na_n }}|{{ true | is_na_n }}|{{ 'NaN' | is_na_n }}|{{ '1,5' | is_na_n }}"));
+                Assert.True(Filters.IsNaN("42"));
+                Assert.False(Filters.IsNaN("abc"));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previous;
+            }
         }
 
         [Theory]

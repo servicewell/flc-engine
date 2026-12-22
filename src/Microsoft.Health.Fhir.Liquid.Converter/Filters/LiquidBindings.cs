@@ -26,6 +26,12 @@ namespace Microsoft.Health.Fhir.Liquid.Converter
         public static IDictionary<string, object> FhirTerminologyClient(string server, string request, object first, object second) =>
             Send(server, request, Value(first), Value(second));
 
+        // IsNaN on the public Filters type is the historical is_na_n parser.
+        // This distinct spelling exposes is_nan without changing that .NET contract.
+        public static bool IsNan(object value) =>
+            !double.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Float,
+                CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number);
+
         private static IDictionary<string, object> Send(string server, string request, params string[] values)
         {
             if (string.IsNullOrWhiteSpace(request) || request.Any(char.IsWhiteSpace) || request.Any(char.IsControl) ||

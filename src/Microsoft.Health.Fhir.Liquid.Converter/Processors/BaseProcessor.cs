@@ -71,7 +71,7 @@ namespace Microsoft.Health.Fhir.Liquid.Converter.Processors
 
             // Load filters
             context.AddFilters(typeof(Filters));
-            context.AddFilters(typeof(FlcFilters));
+            context.AddFilters(typeof(LiquidBindings));
 
             // Add root template's parent path to context.
             AddRootTemplatePathScope(context, templateProvider, rootTemplate);

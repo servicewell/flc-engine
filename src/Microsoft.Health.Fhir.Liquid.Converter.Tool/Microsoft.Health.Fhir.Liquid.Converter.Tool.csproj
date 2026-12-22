@@ -11,7 +11,11 @@
     <ToolCommandName>flc</ToolCommandName>
     <PackageId>Servicewell.FLC.Cli</PackageId>
     <PackageReadmeFile>Readme.md</PackageReadmeFile>
-    <Description>FLC CLI for local Liquid transformations.</Description>
+    <Title>FLC CLI</Title>
+    <Description>Use the flc command to transform local files or folders with FLC Engine. Generate FHIR JSON or XML and check declared R4 profiles against local packages.</Description>
+    <PackageTags>flc;fhir;hl7v2;c-cda;liquid;dotnet-tool;cli;batch;data-transformation</PackageTags>
+    <PackageProjectUrl>https://github.com/servicewell/flc-engine</PackageProjectUrl>
+    <PackageReleaseNotes>Install the .NET 10 tool separately. The flc command remains. See the README for file layout and removed registry commands.</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/servicewell/flc-engine</RepositoryUrl>
   </PropertyGroup>
 

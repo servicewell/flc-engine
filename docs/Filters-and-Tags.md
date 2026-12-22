@@ -1,8 +1,10 @@
 # Filters and Tags
 
+Start with the [Liquid Language Reference](Liquid-Language-Reference.md) or its [JSON index](liquid-reference.json). This page retains inherited examples and anchors for existing links. FLC uses DotLiquid. Verify dialect-specific behavior against the selected Engine and its tests.
+
 ## Filters
 
-By default, Liquid provides a set of [standard filters](https://github.com/Shopify/liquid/wiki/Liquid-for-Designers#standard-filters) to assist template creation.
+By default, Liquid provides a set of [standard filters](https://shopify.github.io/liquid/) to assist template creation.
 Besides these filters, FHIR Converter also provides some other filters that are useful in conversion, which are listed below.
 If these filters do not meet your needs, you can also write your own filters.
 
@@ -42,7 +44,8 @@ If these filters do not meet your needs, you can also write your own filters.
 ### Math filters
 | Filter | Description | Syntax |
 |-|-|-|
-| is_nan | Checks if the object is not a number | `{{ true \| is_nan }} #=> true` |
+| is_nan | True for missing, blank, nonnumeric or nonfinite input. [Examples and migration notes](Liquid-Language-Reference.md#numeric-checks) | `42` → `false`, `'abc'` → `true` |
+| is_na_n | Preserved historical .NET parsing result. | `42` → `true`, `'abc'` → `false` |
 | abs | Returns the absolute value of a number | `{{ -2019.6 \| abs }} #=> 2019.6` |
 | pow | Returns the base to the exponent power, that is, base^exponent | `{{ 3 \| pow: 3 }} #=> 27` |
 | random | Returns a non-negative random integer that is less than the specified maximum. | `{{ 100 \| random }} #=> 52` |
@@ -57,7 +60,7 @@ If these filters do not meet your needs, you can also write your own filters.
 | format_as_date_time | Converts valid HL7v2 and C-CDA datetime to a valid FHIR datetime format. The input datetime format is datetime or partial datetime without hyphens: YYYY[MM[DD[HH[MM[SS[.S[S[S[S]]]]]]]]][+/-ZZZZ]. For example, the input 20040629175400000 will have the output 2004-06-29T17:54:00.000Z. Provides parameters to handle different time zones: preserve, utc, local. The default method is preserve. | `{{ PID.29.Value \| format_as_date_time: 'utc' }}` |
 | now | Provides the current time in a specific format. The default format is yyyy-MM-ddTHH:mm:ss.FFFZ. | `{{ '' \| now: 'dddd, dd MMMM yyyy HH:mm:ss' }}` |
 | add_seconds | Adds double seconds on a valid [FHIR datetime](http://hl7.org/fhir/R4/datatypes.html) (e.g.2021-01-01T00:00:00Z). Provides parameters to handle different time zones: preserve, utc, local. The default method is preserve. | `{{ "2021-01-01T00:00:00Z" \| add_seconds:100.1, 'utc' }}` |
-| date | This is the standard [Liquid date filter](https://github.com/Shopify/liquid/wiki/Liquid-for-Designers#standard-filters).  In the underlying DotLiquid implementation, .NET date formats are used ([standard](https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-date-and-time-format-strings) & [custom](https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-date-and-time-format-strings)). | `{{ msg.date \| date: "yyyy-MM-ddTHH:mm:ss.fff" }}` |
+| date | This is the standard [Liquid date filter](https://shopify.github.io/liquid/).  In the underlying DotLiquid implementation, .NET date formats are used ([standard](https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-date-and-time-format-strings) & [custom](https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-date-and-time-format-strings)). | `{{ msg.date \| date: "yyyy-MM-ddTHH:mm:ss.fff" }}` |
 
 DateTime filters usage examples:
 
@@ -74,7 +77,7 @@ DateTime filters usage examples:
     {{ "20110103143428-0800" | format_as_date_time: 'preserve' }} -> 2011-01-03T14:34:28-08:00
     {{ "20110103143428-0800" | format_as_date_time: 'utc' }} -> 2011-01-03T22:34:28Z
 ```
->[Note] : `format_as_date_time` and `add_hyphens_date` are used to convert HL7v2 and C-CDA date and datetime format to FHIR. For other date or datetime's reformat, please refer to the standard filter [date](https://shopify.dev/api/liquid/filters/additional-filters#date).
+> Use `format_as_date_time` and `add_hyphens_date` for HL7v2 and C-CDA dates. For other formatting, check the [standard Liquid date filter](https://shopify.github.io/liquid/filters/date/) and verify the required format in DotLiquid.
 - now
 ```
     {{ "" | now  }} -> 2022-03-22T06:50:25.071Z // an example time
@@ -107,6 +110,8 @@ DateTime filters usage examples:
 | generate_id_input | Generates an input string for generate_uuid with 1) the resource type, 2) whether a base ID is required, 3) the base ID (optional) | `{{ identifiers \| generate_id_input: 'Observation', false, baseId \| generate_uuid }}` |
 
 ## Tags
+
+The inherited validate block checks a rendered JSON object against a local JSON schema. See the [versioned tag examples](Liquid-Language-Reference.md#microsoft-fhir-converter-extensions) for the distinction from FHIR profile validation.
 
 By default, Liquid provides a set of standard [tags](https://github.com/Shopify/liquid/wiki/Liquid-for-Designers#tags) to assist in template creation. Besides these tags, FHIR Converter also provides some other tags useful in conversion, which are listed below. If these tags do not meet your needs, you can write your own tags.
 

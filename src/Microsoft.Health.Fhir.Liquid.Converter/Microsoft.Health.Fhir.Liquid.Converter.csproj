@@ -6,15 +6,16 @@
 			<IsPackable>true</IsPackable>
       <VersionPrefix>1.0.0</VersionPrefix>
       <PackageId>Servicewell.FLC.Engine</PackageId>
-      <Description>An open source tool by Service Well AB for converting healthcare data to HL7 FHIR using Liquid templates,
-         with extended support for terminology translation and FHIR Implementation Guides integration.</Description>
+      <Title>FLC Engine</Title>
+      <Description>Transform JSON, XML, HL7v2, C-CDA and FHIR data with Liquid in .NET. Generate FHIR JSON or XML and validate declared R4 profiles using local definitions.</Description>
+      <PackageReleaseNotes>Use Servicewell.FLC.Engine for new integrations. Assembly names and namespaces remain stable. See the README for migration and reference mapping limitations.</PackageReleaseNotes>
       <Authors>Service Well AB</Authors>
       <Copyright>Copyright 2025 Service Well AB for its modifications. Additional rights and notices in NOTICE and LICENSE-MICROSOFT.txt.</Copyright>
       <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
       <RepositoryUrl>https://github.com/servicewell/flc-engine</RepositoryUrl>
       <PackageProjectUrl>https://github.com/servicewell/flc-engine</PackageProjectUrl>
       <PackageReadmeFile>README.md</PackageReadmeFile>
-      <PackageTags>fhir;liquid;converter;hl7;healthcare</PackageTags>
+      <PackageTags>flc;fhir;fhir-r4;hl7v2;c-cda;liquid;dotnet;healthcare;interoperability;data-transformation</PackageTags>
 
       <NoWarn>$(NoWarn);SA1010;</NoWarn>
       <GenerateDocumentationFile>true</GenerateDocumentationFile>

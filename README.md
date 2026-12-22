@@ -2,167 +2,61 @@
 
 **FLC — Open Source Data Transformation Engine**
 
-*Develop with AI. Execute anywhere.*
+**Develop with AI. Execute anywhere.**
 
-An Open Source initiative by Service Well.
+**An open source initiative by Service Well.**
 
-FLC Engine is a .NET library for transforming data with Liquid templates. Use it directly in an application or run a transformation with the command-line tool. Supported inputs include JSON, XML, HL7v2, C-CDA and FHIR.
+Transform healthcare data using Liquid templates in a .NET application or a repeatable file workflow. Start with JSON, XML, HL7v2, C-CDA or FHIR data. Compare the output and validate the declared R4 profiles before relying on a mapping.
 
-The 1.0.0 candidates are `Servicewell.FLC.Engine` for .NET 8 and 10 and `Servicewell.FLC.Cli` for the .NET 10 command `flc`. See [runtime verification](docs/runtime-verification.md) to build and install them locally.
+## Choose a starting point
 
-The standard CLI converts local files. See [CLI migration and compatibility](docs/CLI-migration.md) for registry command replacements, package ownership and a distribution check.
+- **Develop in an editor.** [FLC for VS Code](https://github.com/servicewell/flc-vscode) bundles the CLI, Engine and optional FLC Agent Skills. A separate local FLC MCP process can expose synthetic tools to an AI client. No AI service is required for conversion.
+- **Run files.** Use [FLC CLI](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/docs/CLI-migration.md) and the `flc convert` command with a local directory containing `metadata.json`. Follow the [worked example](https://github.com/servicewell/flc-engine/blob/d027467d687b339fbea992429db2a2746a031c1d/docs/Liquid-Language-Reference.md#try-a-local-transformation) using only synthetic data.
+- **Embed the Engine.** In an existing .NET project, use an approved feed containing the 1.0.0 candidate and its dependencies. Add this to an `ItemGroup`, restore and test your mapping against expected results.
 
-The [release checks](docs/runtime-verification.md) separate runtime correctness from mapping quality. The reference templates have known R4 violations and have no clinical validation claim. Review mappings and validate each result before use.
+```xml
+<PackageReference Include="Servicewell.FLC.Engine" Version="1.0.0" />
+```
 
-Start with the [example templates](data/Templates) and the [Liquid filters and tags](docs/Filters-and-Tags.md). [FLC for VS Code](https://github.com/servicewell/flc-vscode) provides an editor for developing and testing transformations.
+The library supplies .NET 8 compatibility and .NET 10 assets. Keep one Engine package in the dependency graph. Existing projects can remain on `Servicewell.Fhir.Liquid.Converter`. The new package keeps the assembly and namespaces beginning with `Microsoft.Health.Fhir.Liquid.Converter`. The separate `Servicewell.FLC.Cli` 1.0.0 tool requires .NET 10. Read [upgrade guidance](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/docs/CLI-migration.md) before changing a project.
 
----
+## Liquid Language Reference
+
+Use the [shared FLC Engine 1.0.0 reference](https://github.com/servicewell/flc-engine/blob/d027467d687b339fbea992429db2a2746a031c1d/docs/Liquid-Language-Reference.md) and its [machine-readable index](https://raw.githubusercontent.com/servicewell/flc-engine/d027467d687b339fbea992429db2a2746a031c1d/docs/liquid-reference.json) for tested examples and limitations.
+
+- [Standard Liquid](https://shopify.github.io/liquid/) covers variables, conditions, loops and filters. Check compatibility with DotLiquid 2.2.580.
+- [Microsoft FHIR Converter](https://github.com/microsoft/FHIR-Converter/blob/066edf0818c490e2737bc68466a1e2af5b796c0f/docs/Filters-and-Tags.md) adds converter filters and tags, including JSON escaping and snippet evaluation.
+- [Service Well extensions](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/LiquidBindings.cs) include `is_nan` for nonnumeric values and `fhir_terminology_client` for [FHIR Terminology Services](https://github.com/servicewell/flc-engine/blob/d027467d687b339fbea992429db2a2746a031c1d/docs/FHIR-Terminology-Services.md). Use a trusted base and a supported relative GET request with up to two pre-encoded values. FLC MCP blocks these network calls. The historical `is_na_n` spelling retains its original parsing behavior.
+
+## Input and output
+
+Choose one input processor per template root using `type` in `metadata.json`. Supported names are `Json`, `Hl7v2`, `Ccda`, `Fhir`, `XmlLeafing` and `XmlAlwaysArray`. The XML choices differ in how they expose repeated children. Use suitable mappings for each source and render FHIR JSON. A host can serialize the result as FHIR XML.
+
+## FHIR Terminology Services
+
+Use local mapping tables for code lookups. Check unresolved values because `get_property` may return the input code. For remote lookups, choose a [compatible FHIR terminology server](https://github.com/servicewell/flc-engine/blob/d027467d687b339fbea992429db2a2746a031c1d/docs/FHIR-Terminology-Services.md) that supports your operation, HTTP method and content version. SNOMED CT is a terminology served by such a system. The host owns provisioning, authentication, package resolution and network policy. Never expose real records or credentials through templates, diagnostics or AI prompts.
+
+## Validation and release scope
+
+Supply the profiles named in `meta.profile` and their dependencies in the local FHIR cache. Enable profile validation explicitly. Check for skipped or failed validation even after a successful conversion. Inspect clinical correctness separately.
+
+[Historical reference mappings](https://github.com/servicewell/flc-engine/tree/9277dd873db891f520b647ab6191ab5a44d065e7/data/Templates) have known R4 failures. The 1.0.0 reference baseline is 2,405 cases per platform, 2,345 passing and 60 documented failures. No new or changed failures are accepted. These mappings and optional registry adapters are excluded from the runtime packages. See [runtime verification and C-CDA compatibility](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/docs/runtime-verification.md).
+
+Report vulnerabilities privately using the [security policy](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/SECURITY.md). Use [GitHub Issues](https://github.com/servicewell/flc-engine/issues) for bugs and proposals. See the [contribution guide](https://github.com/servicewell/flc-engine/blob/public/main/CONTRIBUTING.md) for pull requests and testing. Use synthetic examples only.
 
 ## License
 
-This project is licensed under the Apache License, Version 2.0.  
-See the [LICENSE](LICENSE) file for full license text.
+This project is licensed under the Apache License, Version 2.0.
+See the [LICENSE](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/LICENSE) file for full license text.
 
-**Third-party components:**  
-Portions of this project include source code from Microsoft Corporation,  
+**Third-party components:**
+Portions of this project include source code from Microsoft Corporation,
 which is licensed under the MIT License.
 
-The original Microsoft source files retain their copyright  
-and license headers. These headers may refer to a `LICENSE` file in the repo root,  
-but in this project, the MIT License text is provided in [`LICENSE-MICROSOFT.txt`](LICENSE-MICROSOFT.txt).
+The original Microsoft source files retain their copyright
+and license headers. These headers may refer to a `LICENSE` file in the repo root,
+but in this project, the MIT License text is provided in [`LICENSE-MICROSOFT.txt`](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/LICENSE-MICROSOFT.txt).
 
 For clarity:
 - The overall project license is **Apache License 2.0**.
 - The MIT license applies only to the specific files originating from Microsoft.
-
----
-
-## What's New? (April 2025)
-
-The latest updates include:
-
-- Support for terminology translation via Ontoserver or local mapping files.
-- Improved caching and error handling for terminology filters.
-- XML as source format.
-- Compatible with the FHIR Liquid Converter Extension for VS Code with better debugging possibilities.
-
----
-
-## Architecture
-
-The FHIR Liquid Converter is built around:
-
-- **Liquid templates** for defining data mappings.
-- **Terminology filters** for concept translations.
-- Optional integration with **Ontoserver** for terminology services.
-
-Goal: Use FHIR IGs (Implementation Guides) as the foundation for conversion projects with the FLC extension.  
-The FLC extension holds the Liquid templates and also FSH for documentation, ConceptMaps, LogicalModels,  
-Mapping resources, etc. Everything can be tested locally and published/distributed as a standard FHIR IG.
-
----
-
-## Templates & Authoring
-
-Templates are written in [Liquid](https://shopify.github.io/liquid/) and leverage both built-in and custom filters.
-
-| Conversion Type              | Notes                                        |
-|-----------------------------|-----------------------------------------------|
-| HL7v2 to FHIR                | Customizable using Liquid templates.         |
-| JSON to FHIR                 | Supported with flexible mapping logic.       |
-| FHIR STU3 to R4              | Supports version migration mappings.         |
-| FHIR to HL7v2 (*Preview*)    | Early support for reverse mappings.          |
-| XML to FHIR   (*Preview*)    | Supported with flexible mapping logic.       |
-
-### Concepts
-
-When authoring templates, consider reviewing:
-
-- [Filters and Tags](docs/Filters-and-Tags.md)
-- [Snippet Concept](docs/SnippetConcept.md)
-- [Resource ID Generation](docs/concepts/resource-id-generation.md)
-- [Validation and Post-processing](docs/concepts/validation-and-postprocessing.md)
-
----
-
-## Terminology Dependencies
-
-The FHIR Liquid Converter allows specifying a FHIR Terminology Server that is required for specific terminology filters. This enables:
-
-- Automatic upload of terminology resources to Ontoserver.
-- Validation that required dependencies are present.
-
-Terminology translation can be done at runtime via Ontoserver or via local mapping files for batch processing and migrations.
-
----
-
-## Added Value and Project Direction
-
-This project is a fork of the original Microsoft FHIR Converter, with enhancements and strategic differences led by **Service Well AB**.
-
-### 🚀 Advanced Terminology Service Integration
-
-- Support for **FHIR Terminology Services**, including:
-  - ConceptMap
-  - Local mapping files for migrations and batch processing (MS-style fallback where appropriate).
-- Focus on making FHIR IG and terminology a **first-class citizen** of the conversion process — not an afterthought.
-
-### Native Integration with FHIR Implementation Guides (IG)
-
-- Mapping templates are treated as part of the **IG structure** — authored and versioned together.
-- Template packages are published as **FHIR Packages (npm-compatible)**, supporting dependency resolution via:
-  - Private NPM feeds.
-  - Standard FHIR Package tooling.
-- Enables traceability and governance:
-  - Which ConceptMaps and templates were used for a specific IG release.
-  - Which terminology versions are required.
-
-This approach provides stronger alignment with real-world healthcare interoperability projects and national/international specifications.
-
-### ⚡ Why FLC?
-
-- Simplifies migration from legacy systems while staying fully compliant with FHIR best practices.
-- Ensures that **terminology mappings** are handled consistently across all stages — from development, to testing, to production.
-- Allows combining local mapping performance (batch jobs, migrations) with the flexibility of runtime Terminology Services for real-time scenarios.
-
-| Feature                           | Microsoft Original                  | Service Well Fork (FLC)                  |
-|----------------------------------|--------------------------------------|------------------------------------------|
-| Template Authoring               | Liquid templates                    | Liquid templates + IG package integration |
-| Terminology Translation          | Static mapping HL7 v2               | FHIR Terminology Service (Ontoserver) + static mapping JSON and XML |
-| Dependency Management            | Local JSON mappings                 | Declarative via `flc-config.yaml` (to do) + automated Terminology checks |
-| Package Model                    | Standalone templates                | Templates as part of IG FHIR Packages (npm) |
-| Target Audience                  | Azure-integrated environments       | Vendor-neutral, IG-centered environments (regions, hospitals, public sector) |
-
----
-
-## Deployment
-
-The converter logic is designed for flexible integration:
-
-- Use as a library within your .NET projects.
-- Integrate with existing CI/CD pipelines.
-- Optional containerization for hosted services (no vendor lock-in).
-
----
-
-## Security
-
-For security information and how to report vulnerabilities, please see [SECURITY.md](SECURITY.md).
-
----
-
-## External Resources
-
-- [DotLiquid wiki](https://github.com/dotliquid/dotliquid/wiki)
-- [Liquid wiki](https://github.com/Shopify/liquid/wiki)
-- [HL7 Community 2-To-FHIR Project](https://confluence.hl7.org/display/OO/2-To-FHIR+Project)
-
----
-
-## Contributing
-
-Contributions and suggestions are welcome!
-
-Please submit pull requests or issues via GitHub. All contributions should respect the project's license and code of conduct.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.

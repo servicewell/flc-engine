@@ -6,7 +6,7 @@ Build the CLI with the .NET 10 SDK. Use a serviced .NET 10 runtime, at least 10.
 
 ## Release candidates
 
-Use 1.0.0 for both Servicewell.Fhir.Liquid.Converter and Servicewell.Fhir.Liquid.Converter.Tool. The CLI breaks the 0.9 preview contract by removing six verbs, replacing the contentFiles layout and raising the runtime floor. See [migration](CLI-migration.md). Existing library users can retain net8.0 while testing net10.0, with the same package ID and assembly namespace.
+Use 1.0.0 for both Servicewell.FLC.Engine and Servicewell.FLC.Cli. The CLI breaks the 0.9 preview contract by removing six verbs, replacing the contentFiles layout and raising the runtime floor. See [migration](CLI-migration.md). Existing library users can retain net8.0 while testing net10.0, using the new package ID on both targets. The assembly and namespaces are unchanged.
 
 Run each gate from the repository root in PowerShell 7.4+ with the .NET 10 SDK. Use a short checkout path. The CLI consumer check also needs the .NET 8 runtime.
 
@@ -20,7 +20,7 @@ Run each gate from the repository root in PowerShell 7.4+ with the .NET 10 SDK. 
 
 Run `dotnet restore --configfile nuget.config` and `dotnet test -c Release --no-restore` for the combined suite with the same prerequisites. CI runs independent jobs with fail-fast disabled and leaves red results visible. The reference suite builds the optional adapter to exercise the collection provider. Its dependency warnings are separate from the shipping graph.
 
-The CLI gate writes local packages to `bin/feed`. For an isolated installation, use a NuGet configuration with only that directory as a package source. Run `dotnet tool install Servicewell.Fhir.Liquid.Converter.Tool --version 1.0.0 --tool-path ./tools --configfile local.config` then `./tools/flc --help`.
+The CLI gate writes local packages to `bin/feed`. For an isolated installation, use a NuGet configuration with only that directory as a package source. Run `dotnet tool install Servicewell.FLC.Cli --version 1.0.0 --tool-path ./tools --configfile local.config` then `./tools/flc --help`.
 
 ## Reference quality
 

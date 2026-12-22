@@ -9,7 +9,7 @@
     <Copyright>Copyright 2025 Service Well AB for its modifications. Additional rights and notices in NOTICE and LICENSE-MICROSOFT.txt.</Copyright>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>flc</ToolCommandName>
-    <PackageId>Servicewell.Fhir.Liquid.Converter.Tool</PackageId>
+    <PackageId>Servicewell.FLC.Cli</PackageId>
     <PackageReadmeFile>Readme.md</PackageReadmeFile>
     <Description>FLC CLI for local Liquid transformations.</Description>
     <RepositoryUrl>https://github.com/servicewell/flc-engine</RepositoryUrl>

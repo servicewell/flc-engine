@@ -12,7 +12,7 @@ try {
 <configuration>
   <packageSources><clear/><add key="local" value="$source"/><add key="public" value="https://api.nuget.org/v3/index.json"/></packageSources>
   <packageSourceMapping>
-    <packageSource key="local"><package pattern="Servicewell.Fhir.Liquid.Converter*"/></packageSource>
+    <packageSource key="local"><package pattern="Servicewell.FLC.Engine"/><package pattern="Servicewell.FLC.Cli"/></packageSource>
     <packageSource key="public"><package pattern="*"/></packageSource>
   </packageSourceMapping>
   <auditSources><clear/><add key="public" value="https://api.nuget.org/v3/index.json"/></auditSources>
@@ -21,7 +21,7 @@ try {
     @"
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFrameworks>net8.0;net10.0</TargetFrameworks><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><PackageReference Include="Servicewell.Fhir.Liquid.Converter" Version="[$Version]"/></ItemGroup>
+  <ItemGroup><PackageReference Include="Servicewell.FLC.Engine" Version="[$Version]"/></ItemGroup>
 </Project>
 "@ | Set-Content Probe.csproj
     @'
@@ -35,13 +35,14 @@ Console.WriteLine($"{processor.GetType().Assembly.FullName} on {Environment.Vers
     dotnet restore --configfile nuget.config -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
     $assets = (Get-Content obj/project.assets.json -Raw | ConvertFrom-Json -AsHashtable).targets
     foreach ($tfm in 'net8.0','net10.0') {
-        $asset = $assets[$tfm]["Servicewell.Fhir.Liquid.Converter/$Version"].runtime
+        $asset = $assets[$tfm]["Servicewell.FLC.Engine/$Version"].runtime
         if (!$asset.Contains("lib/$tfm/Microsoft.Health.Fhir.Liquid.Converter.dll")) { throw "Wrong asset for $tfm" }
         dotnet run --no-restore -f $tfm
     }
-    dotnet tool install Servicewell.Fhir.Liquid.Converter.Tool --version $Version --tool-path tools --configfile nuget.config
+    dotnet tool install Servicewell.FLC.Cli --version $Version --tool-path tools --configfile nuget.config
     & ./tools/flc --help
-    dotnet tool uninstall Servicewell.Fhir.Liquid.Converter.Tool --tool-path tools
+    & ./tools/flc convert --help
+    dotnet tool uninstall Servicewell.FLC.Cli --tool-path tools
 } finally {
     $env:NUGET_PACKAGES = $previous
     Pop-Location

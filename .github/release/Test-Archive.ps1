@@ -56,6 +56,11 @@ function Assert-AssemblyBoundary([string] $Path, [string[]] $AllowedResources) {
         $pe = [System.Reflection.PortableExecutable.PEReader]::new($stream)
         try {
             $reader = [System.Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
+            $definition = $reader.GetAssemblyDefinition()
+            if ($reader.GetString($definition.Name) -cne [IO.Path]::GetFileNameWithoutExtension($Path) -or
+                $definition.Version -ne [version]'1.0.0.0') {
+                throw "Unexpected assembly identity in $Path"
+            }
             $resources = foreach ($handle in $reader.ManifestResources) {
                 $reader.GetString($reader.GetManifestResource($handle).Name)
             }
@@ -77,8 +82,7 @@ $version = '1.0.0'
 $repository = 'https://github.com/servicewell/flc-engine'
 $library = 'Microsoft.Health.Fhir.Liquid.Converter'
 $assembly = "$library.Tool"
-$id = 'Servicewell.Fhir.Liquid.Converter'
-if ($Product -eq 'cli') { $id += '.Tool' }
+$id = if ($Product -eq 'cli') { 'Servicewell.FLC.Cli' } else { 'Servicewell.FLC.Engine' }
 Assert-Graph engine "src/$library/obj/project.assets.json"
 Assert-Graph cli "src/$assembly/obj/project.assets.json"
 $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $Archive).Path)
@@ -126,7 +130,7 @@ try {
         $deps = (Read-Entry "$prefix$assembly.deps.json" | ConvertFrom-Json -AsHashtable).libraries
         if ($meta.packageTypes.packageType.name -cne 'DotnetTool' -or $command.Name -cne $verb -or
             $command.EntryPoint -cne "$assembly.dll" -or $command.Runner -cne 'dotnet' -or
-            !$deps.Contains("$assembly/$version") -or !$deps.Contains('Servicewell.Fhir.Liquid.Converter/1.0.0')) {
+            !$deps.Contains("$assembly/$version") -or !$deps.Contains('Servicewell.FLC.Engine/1.0.0')) {
             throw 'Unexpected tool or embedded Engine'
         }
         foreach ($file in 'LICENSE','NOTICE','LICENSE-MICROSOFT.txt') { Assert-Bytes "$prefix$file" $file }

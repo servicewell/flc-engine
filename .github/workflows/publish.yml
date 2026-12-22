@@ -57,17 +57,17 @@ jobs:
         shell: pwsh
         run: |
           ./build/Test-Shipping.ps1
-          ./.github/release/Test-Archive.ps1 -Product engine -Archive bin/feed/Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg
-          ./.github/release/Test-Archive.ps1 -Product cli -Archive bin/feed/Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg
-          Copy-Item -LiteralPath bin/feed/Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg,bin/feed/Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg -Destination $env:RUNNER_TEMP
+          ./.github/release/Test-Archive.ps1 -Product engine -Archive bin/feed/Servicewell.FLC.Engine.1.0.0.nupkg
+          ./.github/release/Test-Archive.ps1 -Product cli -Archive bin/feed/Servicewell.FLC.Cli.1.0.0.nupkg
+          Copy-Item -LiteralPath bin/feed/Servicewell.FLC.Engine.1.0.0.nupkg,bin/feed/Servicewell.FLC.Cli.1.0.0.nupkg -Destination $env:RUNNER_TEMP
       - name: Measure embedded components and enforce production approvals
         shell: pwsh
         env:
           TARGET: ${{ inputs.target }}
           FLC_RELEASE: ${{ vars.FLC_RELEASE }}
         run: |
-          ./.github/release/Test-Components.ps1 -Product engine -Archive "$env:RUNNER_TEMP/Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg" -RequireApproval:($env:TARGET -ceq 'engine')
-          ./.github/release/Test-Components.ps1 -Product cli -Archive "$env:RUNNER_TEMP/Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg" -RequireApproval:($env:TARGET -ceq 'cli')
+          ./.github/release/Test-Components.ps1 -Product engine -Archive "$env:RUNNER_TEMP/Servicewell.FLC.Engine.1.0.0.nupkg" -RequireApproval:($env:TARGET -ceq 'engine')
+          ./.github/release/Test-Components.ps1 -Product cli -Archive "$env:RUNNER_TEMP/Servicewell.FLC.Cli.1.0.0.nupkg" -RequireApproval:($env:TARGET -ceq 'cli')
       - name: Record verified SHA-256 checksums
         id: hash
         shell: bash
@@ -76,8 +76,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           printf '\nRevision %s\n\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-          sha256sum Servicewell.Fhir.Liquid.Converter.1.0.0.nupkg | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
-          sha256sum Servicewell.Fhir.Liquid.Converter.Tool.1.0.0.nupkg | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          sha256sum Servicewell.FLC.Engine.1.0.0.nupkg | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          sha256sum Servicewell.FLC.Cli.1.0.0.nupkg | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
           if [[ -n "$FILE" ]]; then
             sha=$(sha256sum "$FILE" | cut -d ' ' -f1)
             echo "sha256=$sha" >> "$GITHUB_OUTPUT"

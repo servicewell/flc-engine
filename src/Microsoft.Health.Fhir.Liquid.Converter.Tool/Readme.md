@@ -50,11 +50,11 @@ Existing tools using `Servicewell.Fhir.Liquid.Converter.Tool` can stay on their 
 
 ## Liquid Language Reference
 
-Use the [shared FLC Engine 1.0.0 reference](https://github.com/servicewell/flc-engine/blob/ca799712ba2b61e07fa3787606493f53fc7705ed/docs/Liquid-Language-Reference.md) and its [machine-readable index](https://raw.githubusercontent.com/servicewell/flc-engine/ca799712ba2b61e07fa3787606493f53fc7705ed/docs/liquid-reference.json) for tested examples and limitations.
+Use the [shared FLC Engine 1.0.0 reference](https://github.com/servicewell/flc-engine/blob/d027467d687b339fbea992429db2a2746a031c1d/docs/Liquid-Language-Reference.md) and its [machine-readable index](https://raw.githubusercontent.com/servicewell/flc-engine/d027467d687b339fbea992429db2a2746a031c1d/docs/liquid-reference.json) for tested examples and limitations.
 
 - [Standard Liquid](https://shopify.github.io/liquid/) covers variables, conditions, loops and filters. Check compatibility with DotLiquid 2.2.580.
 - [Microsoft FHIR Converter](https://github.com/microsoft/FHIR-Converter/blob/066edf0818c490e2737bc68466a1e2af5b796c0f/docs/Filters-and-Tags.md) adds converter filters and tags, including JSON escaping and snippet evaluation.
-- [Service Well extensions](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/LiquidBindings.cs) include `is_nan` for nonnumeric values and a FHIR GET filter with up to two pre-encoded values. Review the trusted base and relative request before use. FLC MCP disables network terminology. The historical `is_na_n` spelling retains its original parsing behavior.
+- [Service Well extensions](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/LiquidBindings.cs) include `is_nan` for nonnumeric values and `fhir_terminology_client` for [FHIR Terminology Services](https://github.com/servicewell/flc-engine/blob/d027467d687b339fbea992429db2a2746a031c1d/docs/FHIR-Terminology-Services.md). Use a trusted base and a supported relative GET request with up to two pre-encoded values. FLC MCP blocks these network calls. The historical `is_na_n` spelling retains its original parsing behavior.
 
 ## Credits and security
 

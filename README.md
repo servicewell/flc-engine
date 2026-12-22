@@ -11,7 +11,7 @@ Transform healthcare data using Liquid templates in a .NET application or a repe
 ## Choose a starting point
 
 - **Develop in an editor.** [FLC for VS Code](https://github.com/servicewell/flc-vscode) bundles the CLI, Engine and optional FLC Agent Skills. A separate local FLC MCP process can expose synthetic tools to an AI client. No AI service is required for conversion.
-- **Run files.** Use [FLC CLI](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/docs/CLI-migration.md) and the `flc convert` command with a local directory containing `metadata.json`. Follow the [worked example](https://github.com/servicewell/flc-engine/blob/ca799712ba2b61e07fa3787606493f53fc7705ed/docs/Liquid-Language-Reference.md#try-a-local-transformation) using only synthetic data.
+- **Run files.** Use [FLC CLI](https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/docs/CLI-migration.md) and the `flc convert` command with a local directory containing `metadata.json`. Follow the [worked example](https://github.com/servicewell/flc-engine/blob/d027467d687b339fbea992429db2a2746a031c1d/docs/Liquid-Language-Reference.md#try-a-local-transformation) using only synthetic data.
 - **Embed the Engine.** In an existing .NET project, use an approved feed containing the 1.0.0 candidate and its dependencies. Add this to an `ItemGroup`, restore and test your mapping against expected results.
 
 ```xml
@@ -22,17 +22,19 @@ The library supplies .NET 8 compatibility and .NET 10 assets. Keep one Engine pa
 
 ## Liquid Language Reference
 
-Use the [shared FLC Engine 1.0.0 reference](https://github.com/servicewell/flc-engine/blob/ca799712ba2b61e07fa3787606493f53fc7705ed/docs/Liquid-Language-Reference.md) and its [machine-readable index](https://raw.githubusercontent.com/servicewell/flc-engine/ca799712ba2b61e07fa3787606493f53fc7705ed/docs/liquid-reference.json) for tested examples and limitations.
+Use the [shared FLC Engine 1.0.0 reference](https://github.com/servicewell/flc-engine/blob/d027467d687b339fbea992429db2a2746a031c1d/docs/Liquid-Language-Reference.md) and its [machine-readable index](https://raw.githubusercontent.com/servicewell/flc-engine/d027467d687b339fbea992429db2a2746a031c1d/docs/liquid-reference.json) for tested examples and limitations.
 
 - [Standard Liquid](https://shopify.github.io/liquid/) covers variables, conditions, loops and filters. Check compatibility with DotLiquid 2.2.580.
 - [Microsoft FHIR Converter](https://github.com/microsoft/FHIR-Converter/blob/066edf0818c490e2737bc68466a1e2af5b796c0f/docs/Filters-and-Tags.md) adds converter filters and tags, including JSON escaping and snippet evaluation.
-- [Service Well extensions](https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/LiquidBindings.cs) include `is_nan` for nonnumeric values and a FHIR GET filter with up to two pre-encoded values. Review the trusted base and relative request before use. FLC MCP disables network terminology. The historical `is_na_n` spelling retains its original parsing behavior.
+- [Service Well extensions](https://github.com/servicewell/flc-engine/blob/39e1063af07a0a9efa3510d8830ec4d44988de0b/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/LiquidBindings.cs) include `is_nan` for nonnumeric values and `fhir_terminology_client` for [FHIR Terminology Services](https://github.com/servicewell/flc-engine/blob/d027467d687b339fbea992429db2a2746a031c1d/docs/FHIR-Terminology-Services.md). Use a trusted base and a supported relative GET request with up to two pre-encoded values. FLC MCP blocks these network calls. The historical `is_na_n` spelling retains its original parsing behavior.
 
-## Input, output and terminology
+## Input and output
 
 Choose one input processor per template root using `type` in `metadata.json`. Supported names are `Json`, `Hl7v2`, `Ccda`, `Fhir`, `XmlLeafing` and `XmlAlwaysArray`. The XML choices differ in how they expose repeated children. Use suitable mappings for each source and render FHIR JSON. A host can serialize the result as FHIR XML.
 
-Use local mapping tables for code lookups. Check unresolved values because `get_property` may return the input code. A host may select a compatible FHIR server such as Ontoserver for reviewed GET requests. Verify the target endpoint and operation before use. The host owns provisioning, authentication, package resolution and network policy. Never expose real records or credentials through templates, diagnostics or AI prompts.
+## FHIR Terminology Services
+
+Use local mapping tables for code lookups. Check unresolved values because `get_property` may return the input code. For remote lookups, choose a [compatible FHIR terminology server](https://github.com/servicewell/flc-engine/blob/d027467d687b339fbea992429db2a2746a031c1d/docs/FHIR-Terminology-Services.md) that supports your operation, HTTP method and content version. SNOMED CT is a terminology served by such a system. The host owns provisioning, authentication, package resolution and network policy. Never expose real records or credentials through templates, diagnostics or AI prompts.
 
 ## Validation and release scope
 

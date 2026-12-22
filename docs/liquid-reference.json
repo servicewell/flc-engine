@@ -5,23 +5,24 @@
   "engine": {
     "package": "Servicewell.FLC.Engine",
     "version": "1.0.0",
-    "revision": "9277dd873db891f520b647ab6191ab5a44d065e7",
+    "revision": "3bba53721d5cce173a9d8e954ed619ceea552e7e",
     "language_runtime": "DotLiquid 2.2.580",
     "exercised_host": "Servicewell.FLC.Cli 1.0.0 on Windows, .NET 10",
-    "binary_sha256": "710DA8A3D87C6D68933AB1B6D578CC439063EF135BF472509A0D0BC070EA4F18"
+    "revision_scope": "Runtime source. Match the packaged binary to its separate build inventory."
   },
   "sources": {
     "standard": "https://shopify.github.io/liquid/",
     "control": "https://shopify.github.io/liquid/tags/control-flow/",
     "iteration": "https://shopify.github.io/liquid/tags/iteration/",
     "filter": "https://shopify.github.io/liquid/filters/upcase/",
-    "flcGuide": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/docs/Filters-and-Tags.md",
-    "flcFilter": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/FhirTerminologyServiceFilters.cs",
-    "processor": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter/Processors/BaseProcessor.cs",
-    "tag": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter/Utilities/TemplateUtility.cs",
-    "validate": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter/DotLiquids/Validate.cs",
-    "mapping": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/GeneralFilters.cs",
-    "xml": "https://github.com/servicewell/flc-engine/blob/9277dd873db891f520b647ab6191ab5a44d065e7/src/Microsoft.Health.Fhir.Liquid.Converter.UnitTests/Processors/XmlProcessorTests.cs",
+    "flcGuide": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/docs/Filters-and-Tags.md",
+    "liquidBindings": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/LiquidBindings.cs",
+    "flcFilter": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/FhirTerminologyServiceFilters.cs",
+    "processor": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Processors/BaseProcessor.cs",
+    "tag": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Utilities/TemplateUtility.cs",
+    "validate": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/DotLiquids/Validate.cs",
+    "mapping": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter/Filters/GeneralFilters.cs",
+    "xml": "https://github.com/servicewell/flc-engine/blob/3bba53721d5cce173a9d8e954ed619ceea552e7e/src/Microsoft.Health.Fhir.Liquid.Converter.UnitTests/Processors/XmlProcessorTests.cs",
     "liquidDoc": "https://shopify.github.io/liquid/tags/variable/",
     "getDocs": "https://shopify.github.io/liquid/filters/downcase/",
     "msFilters": "https://github.com/microsoft/FHIR-Converter/blob/066edf0818c490e2737bc68466a1e2af5b796c0f/docs/Filters-and-Tags.md"
@@ -62,16 +63,27 @@
       "base64_decode"
     ],
     "cautions": [
-      "is_nan passed 42 through unchanged. Do not rely on it.",
-      "is_na_n reflected the numeric parsing result. Avoid for validation.",
+      "is_na_n preserves the original parsing result. True for 42, false for ordinary text. It can accept grouping and nonfinite values.",
       "get_property may return the input code when no mapping resolves.",
       "The evaluate filter reads JSON text. The evaluate tag renders a snippet."
     ]
   },
   "service_well": {
     "filter": "fhir_terminology_client",
-    "verified": "Fixed relative GET to a temporary synthetic FHIR stub.",
-    "failed": "Additional string arguments for positional substitution failed before HTTP.",
+    "verified": "Loopback GET, fixed or with one or two pre-encoded components. Repeated positions are supported.",
+    "examples": [
+      "approved_base | fhir_terminology_client: 'CodeSystem/demo'",
+      "approved_base | fhir_terminology_client: 'CodeSystem/[p0]', 'demo'",
+      "approved_base | fhir_terminology_client: 'CodeSystem/[p0]?code=[p1]', 'demo', 42"
+    ],
+    "limits": "Use a fixed trusted base and a relative request. Match all positions. Reject empty, missing or malformed components. Earlier binding failures can now become outbound requests. Disabled in MCP.",
+    "is_nan": {
+      "syntax": "{{ msg.amount | is_nan }}",
+      "false_for": [0, -42, 12.5, " 12.5 ", "+2.5e3"],
+      "true_for": [null, true, false, "abc", "", "  ", "NaN", "Infinity", "-Infinity", "1e9999", "1,5", "1,000.50"],
+      "rule": "True unless finite under invariant NumberStyles.Float. Missing values are nonnumeric. No locale-specific grouping or comma decimals.",
+      "migration": "Older builds could return the input unchanged. Keep is_na_n for legacy parser semantics."
+    },
     "unverified": "Live terminology servers including Ontoserver, authentication, operation support, provisioning and caching.",
     "requires": "Reviewed network policy, trusted base URL and synthetic values. Do not execute automatically."
   },
@@ -113,6 +125,7 @@
       "gzip",
       "has_segments",
       "is_na_n",
+      "is_nan",
       "match",
       "now",
       "pow",

@@ -44,7 +44,8 @@ If these filters do not meet your needs, you can also write your own filters.
 ### Math filters
 | Filter | Description | Syntax |
 |-|-|-|
-| is_nan | Historical spelling that can pass input through unchanged. See the [numeric filter caveat](Liquid-Language-Reference.md#microsoft-fhir-converter-extensions). | Avoid for numeric validation. |
+| is_nan | True for missing, blank, nonnumeric or nonfinite input. [Examples and migration notes](Liquid-Language-Reference.md#numeric-checks) | `42` → `false`, `'abc'` → `true` |
+| is_na_n | Preserved historical .NET parsing result. | `42` → `true`, `'abc'` → `false` |
 | abs | Returns the absolute value of a number | `{{ -2019.6 \| abs }} #=> 2019.6` |
 | pow | Returns the base to the exponent power, that is, base^exponent | `{{ 3 \| pow: 3 }} #=> 27` |
 | random | Returns a non-negative random integer that is less than the specified maximum. | `{{ 100 \| random }} #=> 52` |
